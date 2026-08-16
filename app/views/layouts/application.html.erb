@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html class="h-full dark" data-theme="dark" lang="en">
+  <head>
+    <title><%= content_for?(:title) ? "#{yield(:title)} | BetterUptime" : "BetterUptime | Observability & Uptime Monitoring" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="turbo-cache-control" content="no-cache">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              neutral: {
+                950: '#06090E',
+                900: '#0B0F17',
+                850: '#0F172A',
+                800: '#151E2E',
+                700: '#1E293B',
+                600: '#334155',
+                500: '#64748B',
+                400: '#94A3B8',
+                300: '#CBD5E1',
+                200: '#E2E8F0',
+                100: '#F1F5F9'
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <%= javascript_importmap_tags %>
+
+    <style>
+      /* Smooth collapsible sidebar transition */
+      #secondary-nav {
+        transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.15s ease;
+      }
+      #secondary-nav.collapsed {
+        width: 0px !important;
+        opacity: 0 !important;
+        overflow: hidden !important;
+        border-right-width: 0px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        pointer-events: none;
+      }
+      svg {
+        max-width: 100%;
+        display: inline-block;
+        vertical-align: middle;
+        flex-shrink: 0;
+      }
+      /* =========================================================================
+         NAVIGATION & THEME CONTRAST RULES
+         ========================================================================= */
+      /* Dark mode hover on sidebar links */
+      html.dark #secondary-nav a:hover, html.dark aside a:hover {
+        background-color: #1E293B !important; /* Slate 800 */
+        color: #FFFFFF !important;
+      }
+      html.dark #secondary-nav a:hover svg, html.dark aside a:hover svg {
+        color: #FFFFFF !important;
+      }
+
+      /* =========================================================================
+         LIGHT MODE HIGH-CONTRAST THEME RULES (1:1 Better Stack Design System)
+         ========================================================================= */
+      html.light, html.light body {
+        background-color: #F8FAFC !important;
+        color: #0F172A !important;
+      }
+      /* Leftmost Primary Strip */
+      html.light aside:first-of-type {
+        background-color: #F1F5F9 !important;
+        border-color: #E2E8F0 !important;
+      }
+      /* Secondary Subnav */
+      html.light #secondary-nav {
+        background-color: #FFFFFF !important;
+        border-color: #E2E8F0 !important;
+      }
+      /* Main Canvas & Header */
+      html.light main {
+        background-color: #F8FAFC !important;
+      }
+      html.light header {
+        background-color: rgba(255, 255, 255, 0.9) !important;
+        border-color: #E2E8F0 !important;
+      }
+      /* Active Navigation Items in Light Mode */
+      html.light .bg-neutral-800, html.light .bg-slate-800 {
+        background-color: #E2E8F0 !important;
+        color: #0F172A !important;
+        border-color: #CBD5E1 !important;
+      }
+      html.light .bg-neutral-800 svg, html.light .bg-slate-800 svg {
+        color: #0F172A !important;
+      }
+      /* Light Mode Navigation Hover: Soft light gray with dark text (NO BLACK HIGHLIGHT) */
+      html.light #secondary-nav a:hover, html.light aside a:hover, html.light aside button:hover {
+        background-color: #E2E8F0 !important;
+        color: #0F172A !important;
+      }
+      html.light #secondary-nav a:hover svg, html.light aside a:hover svg, html.light aside button:hover svg {
+        color: #0F172A !important;
+      }
+      html.light .bg-neutral-850, html.light .bg-slate-850 {
+        background-color: #F1F5F9 !important;
+      }
+      /* Content Containers & Cards (Canvas section) */
+      html.light .bg-neutral-900, html.light .bg-neutral-950, html.light .bg-\[\#0F172A\]\/70, html.light .bg-\[\#0F172A\]\/80, html.light .bg-\[\#0F172A\]\/90 {
+        background-color: #FFFFFF !important;
+        border-color: #E2E8F0 !important;
+        color: #0F172A !important;
+      }
+      /* Status Page Hero Banner in Light Mode */
+      html.light .border-emerald-500\/30, html.light .border-emerald-500\/20 {
+        border-color: #86EFAC !important;
+        background-color: #F0FDF4 !important;
+      }
+      /* Danger / Destructive buttons & Badges in Light Mode */
+      html.light .bg-rose-500\/10, html.light .bg-rose-600\/20 {
+        background-color: #FEF2F2 !important;
+        border-color: #FECACA !important;
+        color: #DC2626 !important;
+      }
+      html.light .bg-rose-500\/10:hover, html.light .bg-rose-600\/20:hover {
+        background-color: #FEE2E2 !important;
+        color: #B91C1C !important;
+      }
+      html.light .text-rose-400, html.light .text-rose-300 {
+        color: #DC2626 !important;
+      }
+      html.light .bg-slate-900\/80, html.light .bg-slate-900\/60, html.light .bg-slate-900 {
+        background-color: #F8FAFC !important;
+        border-color: #E2E8F0 !important;
+      }
+      html.light .border-neutral-800, html.light .border-neutral-700, html.light .border-slate-800, html.light .border-slate-800\/80, html.light .border-slate-800\/60 {
+        border-color: #E2E8F0 !important;
+      }
+      html.light .divide-neutral-800, html.light .divide-slate-800\/80 {
+        border-color: #E2E8F0 !important;
+      }
+      html.light .divide-neutral-800 > :not([hidden]) ~ :not([hidden]), html.light .divide-slate-800\/80 > :not([hidden]) ~ :not([hidden]) {
+        border-color: #E2E8F0 !important;
+      }
+      /* Row hover on monitors/incidents list */
+      html.light .hover\:bg-neutral-850\/50:hover, html.light .hover\:bg-slate-800\/40:hover {
+        background-color: #F8FAFC !important;
+      }
+      /* Filter buttons & Tab bar (All (3), HTTP, etc.) */
+      html.light button.bg-neutral-800, html.light button.bg-slate-800 {
+        background-color: #E2E8F0 !important;
+        color: #0F172A !important;
+        border-color: #CBD5E1 !important;
+      }
+      html.light button.hover\:bg-neutral-800\/60:hover, html.light button.hover\:bg-slate-800\/60:hover {
+        background-color: #E2E8F0 !important;
+        color: #0F172A !important;
+      }
+      /* Typography */
+      html.light .text-white {
+        color: #0F172A !important;
+      }
+      html.light .text-neutral-200, html.light .text-slate-200 {
+        color: #1E293B !important;
+      }
+      html.light .text-neutral-300, html.light .text-slate-300 {
+        color: #334155 !important;
+      }
+      html.light .text-neutral-400, html.light .text-slate-400 {
+        color: #64748B !important;
+      }
+      html.light .text-neutral-500, html.light .text-slate-500 {
+        color: #64748B !important;
+      }
+      /* Inputs and Form Controls */
+      html.light input, html.light select, html.light textarea {
+        background-color: #FFFFFF !important;
+        border-color: #CBD5E1 !important;
+        color: #0F172A !important;
+      }
+      html.light input:focus, html.light select:focus, html.light textarea:focus {
+        border-color: #3B82F6 !important;
+        box-shadow: 0 0 0 1px #3B82F6 !important;
+      }
+      /* Tables */
+      html.light thead {
+        background-color: #F8FAFC !important;
+        border-color: #E2E8F0 !important;
+      }
+      html.light thead th {
+        color: #64748B !important;
+      }
+      /* KPI Card Numbers */
+      html.light .font-mono.text-white {
+        color: #0F172A !important;
+      }
+      /* Pill Badges */
+      html.light .bg-neutral-800.text-neutral-300, html.light .bg-slate-800.text-slate-400 {
+        background-color: #E2E8F0 !important;
+        color: #334155 !important;
+      }
+      /* Code and Pre blocks */
+      html.light kbd {
+        background-color: #E2E8F0 !important;
+        color: #475569 !important;
+      }
+    </style>
+  </head>
+
+  <% in_settings = request.path.start_with?('/settings') %>
+
+  <body class="h-full bg-[#0B0F17] text-neutral-200 antialiased flex flex-col font-sans selection:bg-blue-600 selection:text-white">
+    <div class="flex h-full min-h-screen overflow-hidden">
+      
+      <!-- =========================================================================
+           1. PRIMARY ICON BAR (Far Left Column - 52px)
+           ========================================================================= -->
+      <aside class="w-[52px] bg-[#06090E] border-r border-neutral-800 flex flex-col items-center justify-between py-3 shrink-0 z-30 select-none">
+        <!-- Top App Switcher & Category Icons -->
+        <div class="flex flex-col items-center gap-3 w-full">
+          <!-- BetterUptime Logo Icon -->
+          <a href="/" class="h-8 w-8 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xs shadow-md hover:opacity-90 transition" title="BetterUptime">
+            BU
+          </a>
+
+          <div class="w-6 h-px bg-neutral-800 my-0.5"></div>
+
+          <!-- 1. Uptime Monitoring (Active when in uptime suite) -->
+          <a href="/monitors" class="h-9 w-9 rounded-lg flex items-center justify-center <%= !in_settings && !current_page?(reporting_index_path) ? 'bg-neutral-800 text-blue-400' : 'text-neutral-400 hover:text-white hover:bg-neutral-800/60' %> relative transition group" title="Uptime Monitoring">
+            <svg width="20" height="20" style="width: 20px; height: 20px; min-width: 20px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"/>
+            </svg>
+            <% if !in_settings && !current_page?(reporting_index_path) %>
+              <div class="absolute bg-blue-500 top-[9px] -left-1.5 h-[18px] w-[3px] rounded-r-sm"></div>
+            <% end %>
+            <span class="absolute left-14 bg-neutral-900 border border-neutral-700 text-xs font-semibold text-white px-2 py-1 rounded shadow-xl whitespace-nowrap hidden group-hover:block z-50">
+              Uptime Monitoring
+            </span>
+          </a>
+
+          <!-- 2. Reporting & SLA Analytics -->
+          <a href="/reporting" class="h-9 w-9 rounded-lg flex items-center justify-center <%= current_page?(reporting_index_path) ? 'bg-neutral-800 text-blue-400' : 'text-neutral-400 hover:text-white hover:bg-neutral-800/60' %> relative transition group" title="Reporting & SLA">
+            <svg width="20" height="20" style="width: 20px; height: 20px; min-width: 20px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5m.75-9l3-3 2.25 2.25L15 7.5"/>
+            </svg>
+            <% if current_page?(reporting_index_path) %>
+              <div class="absolute bg-blue-500 top-[9px] -left-1.5 h-[18px] w-[3px] rounded-r-sm"></div>
+            <% end %>
+            <span class="absolute left-14 bg-neutral-900 border border-neutral-700 text-xs font-semibold text-white px-2 py-1 rounded shadow-xl whitespace-nowrap hidden group-hover:block z-50">
+              Reporting & SLA
+            </span>
+          </a>
+
+          <!-- 3. Settings (Active when in /settings) -->
+          <a href="/settings/account" class="h-9 w-9 rounded-lg flex items-center justify-center <%= in_settings ? 'bg-neutral-800 text-blue-400' : 'text-neutral-400 hover:text-white hover:bg-neutral-800/60' %> relative transition group" title="Settings">
+            <svg width="20" height="20" style="width: 20px; height: 20px; min-width: 20px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <% if in_settings %>
+              <div class="absolute bg-blue-500 top-[9px] -left-1.5 h-[18px] w-[3px] rounded-r-sm"></div>
+            <% end %>
+            <span class="absolute left-14 bg-neutral-900 border border-neutral-700 text-xs font-semibold text-white px-2 py-1 rounded shadow-xl whitespace-nowrap hidden group-hover:block z-50">
+              Settings
+            </span>
+          </a>
+        </div>
+
+        <!-- Bottom Actions (Theme Light/Dark Switcher, API Docs, Avatar) -->
+        <div class="flex flex-col items-center gap-3 w-full">
+          <!-- Light/Dark Mode Toggle Button -->
+          <button id="theme-toggle-btn" onclick="toggleTheme()" class="h-8 w-8 rounded-lg flex items-center justify-center text-neutral-400 hover:text-white hover:bg-neutral-800/60 transition cursor-pointer" title="Toggle Light/Dark Theme">
+            <!-- Moon Icon (Dark Mode active) -->
+            <svg id="theme-moon-icon" width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/>
+            </svg>
+            <!-- Sun Icon (Light Mode active) -->
+            <svg id="theme-sun-icon" class="hidden" width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/>
+            </svg>
+          </button>
+
+          <!-- API Docs Icon -->
+          <a href="/api/docs" class="h-8 w-8 rounded-lg flex items-center justify-center <%= current_page?('/api/docs') ? 'bg-neutral-800 text-blue-400' : 'text-neutral-400 hover:text-white hover:bg-neutral-800/60' %> transition group relative" title="API Docs (Swagger)">
+            <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+            </svg>
+            <span class="absolute left-14 bg-neutral-900 border border-neutral-700 text-xs font-semibold text-white px-2 py-1 rounded shadow-xl whitespace-nowrap hidden group-hover:block z-50">
+              API Documentation
+            </span>
+          </a>
+
+          <div class="w-6 h-px bg-neutral-800 my-0.5"></div>
+
+          <!-- User Profile Avatar -->
+          <a href="/settings/account" class="h-7 w-7 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 border border-neutral-700 flex items-center justify-center text-[10px] font-bold text-white shadow-sm hover:scale-105 transition" title="User Profile">
+            BU
+          </a>
+        </div>
+      </aside>
+
+      <!-- =========================================================================
+           2. SECONDARY SUB-NAV (220px Contextual Sidebar)
+           ========================================================================= -->
+      <aside id="secondary-nav" class="w-[220px] bg-[#0B0F17] border-r border-neutral-800 flex flex-col justify-between shrink-0 select-none z-20 overflow-y-auto">
+        <div class="pt-3 px-3 flex flex-col gap-2 pb-6">
+          <!-- Section Title with Collapsible Toggle Button -->
+          <div class="flex items-center justify-between px-2 h-[34px] text-white font-semibold text-sm">
+            <span><%= in_settings ? 'Settings' : (current_page?(reporting_index_path) ? 'Reporting' : 'Uptime') %></span>
+            <!-- Show/Hide Toggle Button -->
+            <button onclick="toggleSecondaryNav()" class="p-1 rounded hover:bg-neutral-800 text-neutral-400 hover:text-white transition cursor-pointer" title="Collapse sidebar">
+              <svg width="16" height="16" style="width: 16px; height: 16px; min-width: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v18"/>
+              </svg>
+            </button>
+          </div>
+
+          <% if in_settings %>
+            <!-- ==================== SETTINGS SUBMENUS (Exact 1:1 Reference) ==================== -->
+            <div class="flex flex-col gap-1 text-[13px] font-medium pt-1">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 px-2.5 mt-2 mb-1">Account</span>
+              
+              <!-- 1. Account Settings -->
+              <a href="/settings/account" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_account_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+                <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_account_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span>Account settings</span>
+              </a>
+
+              <!-- 2. Security -->
+              <a href="/settings/security" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_security_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+                <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_security_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                </svg>
+                <span>Security</span>
+              </a>
+
+              <!-- 3. Look & Feel -->
+              <a href="/settings/look-n-feel" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_look_and_feel_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+                <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_look_and_feel_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 005.304 0l6.401-6.402M6.75 21A3.75 3.75 0 013 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 003.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l9.75 9.75"/>
+                </svg>
+                <span>Look & Feel</span>
+              </a>
+
+              <!-- 4. Alerts -->
+              <a href="/settings/push-notifications" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_alerts_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+                <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_alerts_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+                </svg>
+                <span>Alerts</span>
+              </a>
+
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 px-2.5 mt-3 mb-1">Organization</span>
+
+              <!-- 5. Organization -->
+              <a href="/settings/organization/edit" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_organization_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+                <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_organization_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/>
+                </svg>
+                <span>Organization</span>
+              </a>
+
+              <!-- 6. Teams -->
+              <a href="/settings/teams" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_teams_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+                <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_teams_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
+                </svg>
+                <span>Teams</span>
+              </a>
+
+              <!-- 7. Usage -->
+              <a href="/settings/usage" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_usage_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+                <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_usage_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
+                </svg>
+                <span>Usage</span>
+              </a>
+
+              <!-- 8. Billing -->
+              <a href="/settings/billing" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_billing_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+                <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_billing_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 002.25 19.5z"/>
+                </svg>
+                <span>Billing</span>
+              </a>
+
+              <!-- 9. Single Sign-On -->
+              <a href="/settings/sso" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_sso_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+                <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_sso_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/>
+                </svg>
+                <span>Single Sign-On</span>
+              </a>
+
+              <!-- 10. API Tokens -->
+              <a href="/settings/global-api-tokens" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_api_tokens_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+                <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_api_tokens_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/>
+                </svg>
+                <span>API tokens</span>
+              </a>
+            </div>
+          <% else %>
+            <!-- ==================== UPTIME SUBMENUS ==================== -->
+            <nav class="flex flex-col gap-1 text-[13px] font-medium pt-1">
+              <!-- 1. Monitors (GET /monitors) -->
+              <a href="/monitors" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(monitors_path) || current_page?(root_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+                <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(monitors_path) || current_page?(root_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+                </svg>
+                <span>Monitors</span>
+              </a>
+
+              <!-- 2. Incidents (GET /incidents) -->
+              <a href="/incidents" class="flex items-center justify-between px-2.5 py-1.5 rounded-md <%= current_page?(incidents_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+                <div class="flex items-center gap-2.5">
+                  <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(incidents_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                  </svg>
+                  <span>Incidents</span>
+                </div>
+                <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-neutral-800 text-neutral-300 font-mono"><%= Incident.active.count rescue 0 %></span>
+              </a>
+
+              <!-- 3. Who's on-call? (GET /on-call) -->
+              <a href="/on-call" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(on_call_index_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+                <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(on_call_index_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>
+                </svg>
+                <span>Who's on-call?</span>
+              </a>
+
+              <!-- 4. Heartbeats (GET /heartbeats) -->
+              <a href="/heartbeats" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(heartbeats_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+                <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(heartbeats_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
+                <span>Heartbeats</span>
+              </a>
+
+              <!-- 5. Status pages (GET /status-pages) -->
+              <a href="/status-pages" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(status_pages_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+                <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(status_pages_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+                <span>Status pages</span>
+              </a>
+
+              <!-- 6. Reporting (GET /reporting) -->
+              <a href="/reporting" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(reporting_index_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+                <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(reporting_index_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5m.75-9l3-3 2.25 2.25L15 7.5"/>
+                </svg>
+                <span>Reporting</span>
+              </a>
+            </nav>
+          <% end %>
+        </div>
+      </aside>
+
+      <!-- =========================================================================
+           3. MAIN CONTENT AREA (52px Header with search palette & show/hide toggle)
+           ========================================================================= -->
+      <main class="flex-1 flex flex-col min-w-0 bg-[#0B0F17] overflow-y-auto">
+        <!-- Top Navigation Bar (52px) -->
+        <header class="h-[52px] border-b border-neutral-800 px-6 flex items-center justify-between shrink-0 bg-[#0B0F17]/90 backdrop-blur sticky top-0 z-10">
+          <div class="flex items-center gap-3">
+            <!-- Sidebar toggle button -->
+            <button onclick="toggleSecondaryNav()" class="p-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-400 hover:text-white transition cursor-pointer" title="Toggle Navigation Sidebar">
+              <svg width="16" height="16" style="width: 16px; height: 16px; min-width: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v18"/>
+              </svg>
+            </button>
+
+            <span class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Your Team</span>
+            <span class="text-neutral-600">/</span>
+            <span class="text-sm font-semibold text-white"><%= content_for?(:section_title) ? yield(:section_title) : "Monitors" %></span>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <!-- Search Palette Button (Cmd+K) -->
+            <button onclick="openCommandPalette()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800 text-xs text-neutral-400 hover:border-neutral-700 transition cursor-pointer" title="Search everywhere (⌘K)">
+              <svg width="14" height="14" style="width: 14px; height: 14px; min-width: 14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/>
+              </svg>
+              <span>Search monitors, incidents...</span>
+              <kbd class="px-1.5 py-0.5 rounded bg-neutral-800 text-[10px] text-neutral-400 font-mono">⌘K</kbd>
+            </button>
+            <a href="/api/docs" class="text-xs font-medium text-neutral-400 hover:text-white transition">API Docs</a>
+          </div>
+        </header>
+
+        <!-- Flash Notice / Alerts -->
+        <% if flash[:notice] %>
+          <div class="mx-8 mt-6 p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs font-medium text-emerald-400 flex items-center justify-between">
+            <span><%= flash[:notice] %></span>
+            <button onclick="this.parentElement.remove()" class="text-emerald-400 hover:text-white">&times;</button>
+          </div>
+        <% end %>
+
+        <!-- Page Yield Content -->
+        <div class="p-8 flex-1">
+          <%= yield %>
+        </div>
+      </main>
+    </div>
+
+    <!-- =========================================================================
+         COMMAND PALETTE MODAL (Cmd+K / Ctrl+K)
+         ========================================================================= -->
+    <div id="cmd-palette-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-start justify-center pt-24 px-4">
+      <div class="bg-neutral-900 border border-neutral-800 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col">
+        <!-- Search Input Header -->
+        <div class="p-4 border-b border-neutral-800 flex items-center gap-3">
+          <svg width="18" height="18" class="text-neutral-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input 
+            type="text" 
+            id="cmd-palette-input" 
+            oninput="handleSearch(this.value)"
+            placeholder="Search monitors, incidents, status pages..." 
+            class="w-full bg-transparent text-sm text-white placeholder-neutral-500 focus:outline-none font-sans"
+            autocomplete="off"
+          >
+          <kbd class="px-2 py-0.5 rounded bg-neutral-800 text-[10px] text-neutral-400 font-mono">ESC</kbd>
+        </div>
+
+        <!-- Live Results Container -->
+        <div id="cmd-palette-results" class="max-h-80 overflow-y-auto p-2 flex flex-col gap-1 text-xs">
+          <div class="p-4 text-center text-neutral-500 font-mono text-xs">
+            Type to search infrastructure, incidents, and pages...
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="p-2.5 bg-neutral-950/80 border-t border-neutral-800 flex items-center justify-between text-[11px] text-neutral-500 px-4">
+          <div class="flex items-center gap-2">
+            <span>Navigate <kbd class="px-1 py-0.5 rounded bg-neutral-900 text-neutral-400 font-mono">↑</kbd> <kbd class="px-1 py-0.5 rounded bg-neutral-900 text-neutral-400 font-mono">↓</kbd></span>
+            <span>Select <kbd class="px-1 py-0.5 rounded bg-neutral-900 text-neutral-400 font-mono">↵</kbd></span>
+          </div>
+          <span>BetterUptime Quick Search</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toggle, Search & Theme Persistence Script -->
+    <script>
+      function toggleSecondaryNav() {
+        const nav = document.getElementById('secondary-nav');
+        nav.classList.toggle('collapsed');
+        localStorage.setItem('bu_nav_collapsed', nav.classList.contains('collapsed'));
+      }
+
+      function toggleTheme() {
+        const html = document.documentElement;
+        const isDark = html.classList.contains('dark');
+        if (isDark) {
+          html.classList.remove('dark');
+          html.classList.add('light');
+          document.getElementById('theme-moon-icon')?.classList.add('hidden');
+          document.getElementById('theme-sun-icon')?.classList.remove('hidden');
+          localStorage.setItem('bu_theme', 'light');
+        } else {
+          html.classList.remove('light');
+          html.classList.add('dark');
+          document.getElementById('theme-moon-icon')?.classList.remove('hidden');
+          document.getElementById('theme-sun-icon')?.classList.add('hidden');
+          localStorage.setItem('bu_theme', 'dark');
+        }
+      }
+
+      // Command Palette Logic
+      function openCommandPalette() {
+        const modal = document.getElementById('cmd-palette-modal');
+        const input = document.getElementById('cmd-palette-input');
+        if (modal) {
+          modal.classList.remove('hidden');
+          input?.focus();
+          handleSearch(input?.value || '');
+        }
+      }
+
+      function closeCommandPalette() {
+        const modal = document.getElementById('cmd-palette-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+        }
+      }
+
+      let searchTimeout;
+      function handleSearch(query) {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+          fetch(`/search?q=${encodeURIComponent(query)}`)
+            .then(res => res.json())
+            .then(data => renderSearchResults(data, query))
+            .catch(err => console.error("Search failed:", err));
+        }, 120);
+      }
+
+      function renderSearchResults(data, query) {
+        const container = document.getElementById('cmd-palette-results');
+        if (!container) return;
+
+        const allItems = [
+          ...data.monitors,
+          ...data.incidents,
+          ...data.status_pages
+        ];
+
+        if (allItems.length === 0) {
+          container.innerHTML = query.trim() ? 
+            `<div class="p-6 text-center text-neutral-500">No results found for "${query}"</div>` :
+            `<div class="p-4 text-center text-neutral-500 font-mono text-xs">Type to search infrastructure, incidents, and pages...</div>`;
+          return;
+        }
+
+        let html = '';
+        if (data.monitors.length > 0) {
+          html += `<div class="text-[10px] uppercase font-bold text-neutral-500 px-3 py-1 mt-1">Monitors</div>`;
+          data.monitors.forEach(m => {
+            html += `
+              <a href="${m.path}" class="flex items-center justify-between p-2.5 rounded-lg hover:bg-neutral-800 transition group text-white">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full ${m.status === 'up' ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
+                  <span class="font-medium group-hover:text-blue-400 transition">${m.name}</span>
+                </div>
+                <span class="text-neutral-500 font-mono text-[11px]">${m.url}</span>
+              </a>
+            `;
+          });
+        }
+
+        if (data.incidents.length > 0) {
+          html += `<div class="text-[10px] uppercase font-bold text-neutral-500 px-3 py-1 mt-2">Incidents</div>`;
+          data.incidents.forEach(i => {
+            html += `
+              <a href="${i.path}" class="flex items-center justify-between p-2.5 rounded-lg hover:bg-neutral-800 transition group text-white">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-1.5 py-0.5 rounded text-[9px] uppercase font-bold ${i.status === 'resolved' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}">${i.status}</span>
+                  <span class="font-medium group-hover:text-blue-400 transition">${i.name}</span>
+                </div>
+                <span class="text-neutral-500 text-[11px]">${i.url}</span>
+              </a>
+            `;
+          });
+        }
+
+        if (data.status_pages.length > 0) {
+          html += `<div class="text-[10px] uppercase font-bold text-neutral-500 px-3 py-1 mt-2">Status Pages</div>`;
+          data.status_pages.forEach(sp => {
+            html += `
+              <a href="${sp.path}" class="flex items-center justify-between p-2.5 rounded-lg hover:bg-neutral-800 transition group text-white">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-blue-400 font-bold">📢</span>
+                  <span class="font-medium group-hover:text-blue-400 transition">${sp.name}</span>
+                </div>
+                <span class="text-neutral-500 font-mono text-[11px]">${sp.url}</span>
+              </a>
+            `;
+          });
+        }
+
+        container.innerHTML = html;
+      }
+
+      // Keyboard Shortcut listener (Cmd+K / Ctrl+K / ESC)
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const modal = document.getElementById('cmd-palette-modal');
+          if (modal?.classList.contains('hidden')) {
+            openCommandPalette();
+          } else {
+            closeCommandPalette();
+          }
+        } else if (e.key === 'Escape') {
+          closeCommandPalette();
+        }
+      });
+
+      // Close when clicking modal backdrop
+      document.getElementById('cmd-palette-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'cmd-palette-modal') {
+          closeCommandPalette();
+        }
+      });
+
+      // Restore states on page load
+      document.addEventListener('DOMContentLoaded', () => {
+        if (localStorage.getItem('bu_nav_collapsed') === 'true') {
+          document.getElementById('secondary-nav')?.classList.add('collapsed');
+        }
+
+        const savedTheme = localStorage.getItem('bu_theme');
+        if (savedTheme === 'light') {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.classList.add('light');
+          document.getElementById('theme-moon-icon')?.classList.add('hidden');
+          document.getElementById('theme-sun-icon')?.classList.remove('hidden');
+        }
+      });
+    </script>
+  </body>
+</html>

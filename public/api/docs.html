@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>BetterUptime API Docs</title>
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.11.0/swagger-ui.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+      /* 1. Global Dark Obsidian Theme (No Inversion Hacks) */
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #0B0F17;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #F8FAFC;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* 2. Top Header */
+      .api-header {
+        height: 56px;
+        background-color: #0F172A;
+        border-bottom: 1px solid #1E293B;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .api-header a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: #FFFFFF;
+        font-weight: 700;
+        font-size: 15px;
+      }
+
+      .api-header .badge {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: rgba(59, 130, 246, 0.15);
+        color: #60A5FA;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+      }
+
+      /* 3. Swagger UI Crisp Dark Palette Direct Overrides */
+      .swagger-ui .topbar { display: none !important; }
+      .swagger-ui .wrapper { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+      /* Headings & Descriptions */
+      .swagger-ui .info .title { color: #FFFFFF !important; font-weight: 800 !important; font-size: 28px !important; }
+      .swagger-ui .info p, .swagger-ui .info li, .swagger-ui .info td, .swagger-ui .info code { color: #CBD5E1 !important; font-size: 14px !important; }
+      .swagger-ui .info h3, .swagger-ui .info h2 { color: #F1F5F9 !important; font-weight: 700 !important; }
+
+      /* Scheme / Server Selector Container */
+      .swagger-ui .scheme-container {
+        background: #0F172A !important;
+        border: 1px solid #1E293B !important;
+        border-radius: 10px !important;
+        padding: 12px 16px !important;
+        box-shadow: none !important;
+        margin-bottom: 24px !important;
+      }
+      .swagger-ui .servers-title, .swagger-ui .servers label { color: #CBD5E1 !important; font-size: 13px !important; }
+      .swagger-ui select {
+        background: #1E293B !important;
+        color: #F8FAFC !important;
+        border: 1px solid #334155 !important;
+        border-radius: 6px !important;
+        padding: 6px 12px !important;
+      }
+
+      /* Endpoint Operation Cards (Accordion) */
+      .swagger-ui .opblock {
+        border-radius: 10px !important;
+        margin-bottom: 14px !important;
+        border: 1px solid #1E293B !important;
+        background-color: #0F172A !important;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3) !important;
+      }
+
+      .swagger-ui .opblock.opblock-get { border-color: rgba(16, 185, 129, 0.3) !important; background: rgba(16, 185, 129, 0.05) !important; }
+      .swagger-ui .opblock.opblock-post { border-color: rgba(59, 130, 246, 0.3) !important; background: rgba(59, 130, 246, 0.05) !important; }
+      .swagger-ui .opblock.opblock-delete { border-color: rgba(244, 63, 94, 0.3) !important; background: rgba(244, 63, 94, 0.05) !important; }
+
+      /* Verb Badges */
+      .swagger-ui .opblock .opblock-summary-method {
+        font-family: 'JetBrains Mono', monospace !important;
+        font-weight: 700 !important;
+        border-radius: 6px !important;
+        font-size: 12px !important;
+        min-width: 70px !important;
+        text-align: center !important;
+      }
+      .swagger-ui .opblock.opblock-get .opblock-summary-method { background: #10B981 !important; color: #FFFFFF !important; }
+      .swagger-ui .opblock.opblock-post .opblock-summary-method { background: #3B82F6 !important; color: #FFFFFF !important; }
+      .swagger-ui .opblock.opblock-delete .opblock-summary-method { background: #EF4444 !important; color: #FFFFFF !important; }
+
+      /* Path & Summary Text (Bright & High Contrast) */
+      .swagger-ui .opblock .opblock-summary-path {
+        color: #F8FAFC !important;
+        font-family: 'JetBrains Mono', monospace !important;
+        font-weight: 600 !important;
+        font-size: 14px !important;
+      }
+      .swagger-ui .opblock .opblock-summary-description {
+        color: #CBD5E1 !important; /* High contrast crisp text */
+        font-size: 13px !important;
+      }
+
+      /* Expanded Inner Block */
+      .swagger-ui .opblock-body {
+        background: #0B0F17 !important;
+        border-top: 1px solid #1E293B !important;
+        padding: 20px !important;
+      }
+      .swagger-ui .opblock-section-header {
+        background: #0F172A !important;
+        border: 1px solid #1E293B !important;
+        border-radius: 6px !important;
+        padding: 8px 12px !important;
+      }
+      .swagger-ui .opblock-section-header h4 {
+        color: #F8FAFC !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+      }
+
+      /* Try it Out Button */
+      .swagger-ui .btn.try-out__btn {
+        background: #1E293B !important;
+        color: #F8FAFC !important;
+        border: 1px solid #334155 !important;
+        border-radius: 6px !important;
+        font-weight: 600 !important;
+      }
+      .swagger-ui .btn.try-out__btn:hover {
+        background: #334155 !important;
+      }
+      .swagger-ui .btn.execute {
+        background: #2563EB !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 6px !important;
+      }
+
+      /* Tables, Parameters & Responses */
+      .swagger-ui table thead tr th, .swagger-ui table thead tr td {
+        color: #94A3B8 !important;
+        font-size: 12px !important;
+        text-transform: uppercase !important;
+        border-bottom: 1px solid #1E293B !important;
+      }
+      .swagger-ui .parameter__name {
+        color: #F8FAFC !important;
+        font-weight: 600 !important;
+        font-family: 'JetBrains Mono', monospace !important;
+      }
+      .swagger-ui .parameter__type {
+        color: #60A5FA !important;
+        font-family: 'JetBrains Mono', monospace !important;
+      }
+      .swagger-ui .response-col_status {
+        color: #34D399 !important;
+        font-weight: 700 !important;
+        font-family: 'JetBrains Mono', monospace !important;
+      }
+      .swagger-ui .response-col_description__inner div p {
+        color: #CBD5E1 !important;
+      }
+
+      /* Code / JSON Highlighting */
+      .swagger-ui .highlight-code, .swagger-ui .microlight, .swagger-ui pre {
+        background: #050811 !important;
+        border: 1px solid #1E293B !important;
+        border-radius: 8px !important;
+        color: #38BDF8 !important;
+        font-family: 'JetBrains Mono', monospace !important;
+      }
+
+      /* Arrow & SVGs */
+      .swagger-ui svg { fill: #CBD5E1 !important; }
+    </style>
+  </head>
+  <body>
+    <header class="api-header">
+      <a href="/">
+        <div style="width: 28px; height: 28px; border-radius: 6px; background: linear-gradient(135deg, #2563EB, #6366F1); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px;">
+          B
+        </div>
+        <span>Better<span style="color: #3B82F6;">Uptime</span> <span style="font-weight: 400; color: #94A3B8; margin-left: 4px;">API Swagger</span></span>
+      </a>
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <span class="badge">OpenAPI 3.0</span>
+        <a href="/" style="font-size: 13px; font-weight: 500; color: #94A3B8; text-decoration: none;">← Back to App</a>
+      </div>
+    </header>
+
+    <div id="swagger-ui"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.11.0/swagger-ui-bundle.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.11.0/swagger-ui-standalone-preset.js"></script>
+    <script>
+      window.onload = function() {
+        SwaggerUIBundle({
+          url: "/swagger/v1/swagger.yaml",
+          dom_id: '#swagger-ui',
+          deepLinking: true,
+          presets: [
+            SwaggerUIBundle.presets.apis,
+            SwaggerUIStandalonePreset
+          ],
+          layout: "BaseLayout"
+        });
+      };
+    </script>
+  </body>
+</html>

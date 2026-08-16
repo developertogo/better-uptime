@@ -1,0 +1,10 @@
+/* Base fallback utility classes to guarantee SVG dimensions even before Tailwind CLI builds */
+svg.w-3\.5 { width: 0.875rem !important; height: 0.875rem !important; }
+svg.w-4 { width: 1rem !important; height: 1rem !important; }
+svg.w-5 { width: 1.25rem !important; height: 1.25rem !important; }
+svg.w-6 { width: 1.5rem !important; height: 1.5rem !important; }
+svg.h-3\.5 { height: 0.875rem !important; }
+svg.h-4 { height: 1rem !important; }
+svg.h-5 { height: 1.25rem !important; }
+svg.h-6 { height: 1.5rem !important; }
+svg { max-width: 100%; display: inline-block; vertical-align: middle; flex-shrink: 0; }

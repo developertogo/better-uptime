@@ -1,0 +1,108 @@
+openapi: 3.0.0
+info:
+  title: BetterUptime REST API
+  version: 1.0.0
+  description: |
+    Welcome to the **BetterUptime REST API**. 
+    
+    This API provides high-throughput uptime monitoring, real-time incident war room orchestration, and OpenTelemetry-compatible metrics ingestion.
+
+    ### Authentication
+    All API endpoints require a Bearer token passed in the `Authorization` header:
+    ```http
+    Authorization: Bearer <your_api_token>
+    ```
+
+    ### Rate Limits
+    Standard plans are rate-limited to **10,000 requests / minute**.
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local Development Server
+
+paths:
+  /monitors:
+    get:
+      summary: List all uptime monitors
+      description: Returns a paginated list of all active and paused uptime monitors in JSON:API format.
+      responses:
+        '200':
+          description: Successful JSON:API response containing an array of monitors and pagination metadata.
+          content:
+            application/json:
+              example:
+                data:
+                  - id: "1"
+                    type: "monitor"
+                    attributes:
+                      name: "Production API Gateway"
+                      url: "https://api.github.com"
+                      monitor_type: "http"
+                      check_frequency_seconds: 60
+                      timeout_seconds: 10
+                      status: "up"
+                      current_response_time_ms: 142
+                      uptime_percent_90d: 99.98
+                meta:
+                  current_page: 1
+                  total_pages: 1
+                  total_count: 1
+    post:
+      summary: Create an uptime monitor
+      description: Creates a new uptime monitor and triggers an immediate probe execution.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              data:
+                attributes:
+                  name: "Staging Auth Service"
+                  url: "https://staging.auth.example.com/health"
+                  monitor_type: "http"
+                  check_frequency_seconds: 60
+                  timeout_seconds: 10
+                  expected_status_code: 200
+      responses:
+        '201':
+          description: Monitor created successfully.
+        '422':
+          description: Validation error.
+
+  /incidents:
+    get:
+      summary: List all incidents
+      description: Returns a paginated list of all past and active incidents.
+      responses:
+        '200':
+          description: Successful JSON:API response.
+          content:
+            application/json:
+              example:
+                data:
+                  - id: "1"
+                    type: "incident"
+                    attributes:
+                      title: "Elevated Latency on Production API Gateway"
+                      status: "investigating"
+                      severity: "critical"
+                      root_cause: "High upstream connection latency (> 1500ms)"
+                      started_at: "2026-08-15T09:54:00Z"
+
+  /telemetry/metrics:
+    post:
+      summary: Ingest telemetry metrics
+      description: Ingests a batch of telemetry time-series metrics into SQLite / ClickHouse storage.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              metrics:
+                - name: "http_requests_total"
+                  value: 1240
+                  tags:
+                    env: "production"
+                    handler: "monitors#index"
+      responses:
+        '202':
+          description: Metrics accepted for asynchronous ingestion.

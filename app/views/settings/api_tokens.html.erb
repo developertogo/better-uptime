@@ -1,0 +1,56 @@
+<% content_for :section_title, "Settings / API Tokens" %>
+
+<div class="max-w-4xl mx-auto flex flex-col gap-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-white tracking-tight">API Tokens</h1>
+      <p class="text-xs text-neutral-400 mt-1">Manage Bearer tokens for REST API v1.1 integration and automated probes.</p>
+    </div>
+  </div>
+
+  <% if flash[:new_raw_token].present? %>
+    <div class="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30 flex flex-col gap-2">
+      <div class="text-xs font-semibold text-blue-400 uppercase tracking-wider">⚠️ Copy Your New API Token (Shown Only Once)</div>
+      <div class="p-3 bg-neutral-950 border border-neutral-800 rounded-lg text-sm font-mono text-white select-all">
+        <%= flash[:new_raw_token] %>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Create API Token -->
+  <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-5 shadow-md">
+    <h3 class="text-sm font-semibold text-white mb-3">Create New API Token</h3>
+    <%= form_with url: settings_api_tokens_path, method: :post, class: "flex gap-3" do %>
+      <input type="text" name="name" placeholder="e.g. CI/CD Probe Runner Token" class="flex-1 px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500" required>
+      <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg shadow transition">
+        Generate Token
+      </button>
+    <% end %>
+  </div>
+
+  <!-- Tokens List -->
+  <div class="bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden shadow-md">
+    <table class="w-full text-left text-sm text-neutral-300">
+      <thead class="bg-neutral-950/80 border-b border-neutral-800 text-xs uppercase font-semibold text-neutral-400">
+        <tr>
+          <th class="py-3 px-4">Name</th>
+          <th class="py-3 px-4">Prefix</th>
+          <th class="py-3 px-4">Created</th>
+          <th class="py-3 px-4 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-neutral-800">
+        <% @api_keys.each do |key| %>
+          <tr class="hover:bg-neutral-850/50 transition">
+            <td class="py-3.5 px-4 font-medium text-white"><%= key.name %></td>
+            <td class="py-3.5 px-4 font-mono text-xs text-neutral-400"><%= key.token_prefix %>••••••••••••</td>
+            <td class="py-3.5 px-4 text-xs text-neutral-500 font-mono"><%= key.created_at.strftime("%b %d, %Y") %></td>
+            <td class="py-3.5 px-4 text-right">
+              <%= button_to "Revoke", settings_destroy_api_token_path(key), method: :delete, data: { turbo_confirm: "Are you sure you want to revoke this API token?" }, class: "text-xs font-semibold text-rose-400 hover:text-rose-300 transition cursor-pointer" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

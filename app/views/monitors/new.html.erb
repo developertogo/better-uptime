@@ -1,0 +1,46 @@
+<% content_for :section_title, "New Monitor" %>
+
+<div class="max-w-2xl mx-auto flex flex-col gap-6">
+  <div>
+    <h1 class="text-2xl font-bold text-white tracking-tight">Create a new monitor</h1>
+    <p class="text-sm text-slate-400 mt-1">We'll alert you the second your service goes down or experiences latency degradation.</p>
+  </div>
+
+  <%= form_with(model: @monitor, url: monitors_path, class: "bg-[#0F172A]/80 border border-slate-800/80 rounded-xl p-6 flex flex-col gap-5 shadow-xl") do |f| %>
+    <% if @monitor.errors.any? %>
+      <div class="p-4 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm">
+        <%= @monitor.errors.full_messages.to_sentence %>
+      </div>
+    <% end %>
+
+    <!-- Monitor Name -->
+    <div class="flex flex-col gap-2">
+      <%= f.label :name, "Monitor Name", class: "text-xs font-semibold text-slate-300 uppercase tracking-wider" %>
+      <%= f.text_field :name, placeholder: "e.g. Production API Gateway", class: "bg-slate-900 border border-slate-800 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 transition font-sans" %>
+    </div>
+
+    <!-- URL to monitor -->
+    <div class="flex flex-col gap-2">
+      <%= f.label :url, "URL to monitor", class: "text-xs font-semibold text-slate-300 uppercase tracking-wider" %>
+      <%= f.text_field :url, placeholder: "https://api.yourdomain.com/health", class: "bg-slate-900 border border-slate-800 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 transition font-mono" %>
+    </div>
+
+    <!-- Check Frequency & Timeout -->
+    <div class="grid grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <%= f.label :check_frequency_seconds, "Check Frequency", class: "text-xs font-semibold text-slate-300 uppercase tracking-wider" %>
+        <%= f.select :check_frequency_seconds, [["Every 30 seconds", 30], ["Every 1 minute", 60], ["Every 3 minutes", 180], ["Every 5 minutes", 300]], {}, class: "bg-slate-900 border border-slate-800 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 transition font-sans" %>
+      </div>
+      <div class="flex flex-col gap-2">
+        <%= f.label :timeout_seconds, "Request Timeout", class: "text-xs font-semibold text-slate-300 uppercase tracking-wider" %>
+        <%= f.select :timeout_seconds, [["5 seconds", 5], ["10 seconds", 10], ["30 seconds", 30]], {}, class: "bg-slate-900 border border-slate-800 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 transition font-sans" %>
+      </div>
+    </div>
+
+    <!-- Submit Action -->
+    <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800/80">
+      <%= link_to "Cancel", monitors_path, class: "px-4 py-2 text-sm font-medium text-slate-400 hover:text-white transition" %>
+      <%= f.submit "Create & Start Monitoring", class: "px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-lg shadow-blue-500/20 transition cursor-pointer" %>
+    </div>
+  <% end %>
+</div>

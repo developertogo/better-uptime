@@ -1,0 +1,52 @@
+<% content_for :section_title, "Settings / Account" %>
+
+<div class="max-w-4xl mx-auto flex flex-col gap-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-white tracking-tight">Account settings</h1>
+      <p class="text-xs text-neutral-400 mt-1">Manage your personal profile and account credentials.</p>
+    </div>
+  </div>
+
+  <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-6 shadow-md">
+    <%= form_with url: settings_account_path, method: :patch, class: "flex flex-col gap-5" do |f| %>
+      <div class="flex items-center gap-4 pb-5 border-b border-neutral-800">
+        <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-md">
+          <%= @current_user.first_name[0] rescue 'U' %><%= @current_user.last_name[0] rescue '' %>
+        </div>
+        <div>
+          <div class="text-sm font-semibold text-white"><%= @current_user.full_name rescue 'User' %></div>
+          <div class="text-xs text-neutral-400"><%= @current_user.email %></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">First name</label>
+          <input type="text" name="user[first_name]" value="<%= @current_user.first_name %>" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-sans" required>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">Last name</label>
+          <input type="text" name="user[last_name]" value="<%= @current_user.last_name %>" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-sans" required>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">Timezone</label>
+          <input type="text" name="user[time_zone]" value="<%= @current_user.time_zone %>" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-sans">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">Phone number (for SMS alerts)</label>
+          <input type="text" name="user[phone_number]" value="<%= @current_user.phone_number %>" placeholder="+1 (555) 000-0000" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-sans">
+        </div>
+      </div>
+
+      <div class="pt-4 flex justify-end">
+        <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg shadow transition">
+          Save Changes
+        </button>
+      </div>
+    <% end %>
+  </div>
+</div>

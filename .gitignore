@@ -1,0 +1,61 @@
+# =============================================================================
+# BetterUptime .gitignore
+# =============================================================================
+
+# 1. Bundler & Dependencies
+/.bundle
+/vendor/bundle
+
+# 2. Environment Variables & Secrets
+/.env*
+/config/master.key
+/config/credentials/*.key
+
+# 3. Logs & Runtime Temp Files
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/tmp/pids/*
+!/tmp/pids/
+!/tmp/pids/.keep
+/tmp/cache/*
+/tmp/sockets/*
+
+# 4. Storage & SQLite Databases
+/storage/*
+!/storage/.keep
+/tmp/storage/*
+!/tmp/storage/
+!/tmp/storage/.keep
+/db/*.sqlite3
+/db/*.sqlite3-*
+/db/*.sqlite3-journal
+
+# 5. Compiled Assets & Builds
+/public/assets
+/app/assets/builds/*
+!/app/assets/builds/.keep
+/.sass-cache
+/node_modules
+
+# 6. Test & Coverage Reports
+/coverage/
+/spec/examples.txt
+
+# 7. OS & Editor Artifacts
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+.codegraph/

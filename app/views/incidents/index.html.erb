@@ -1,0 +1,58 @@
+<% content_for :section_title, "Incidents" %>
+
+<div class="flex flex-col gap-6 max-w-7xl mx-auto">
+  <!-- Top Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-white tracking-tight">Incidents</h1>
+      <p class="text-sm text-neutral-400 mt-0.5">Real-time incident response, severity tracking, and war room diagnostics.</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-semibold flex items-center gap-2">
+        <span class="h-2 w-2 rounded-full bg-rose-500 animate-pulse"></span>
+        <span><%= @incidents.where.not(status: 'resolved').count %> Active Incidents</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- Incident List Table -->
+  <div class="bg-neutral-900 rounded-xl border border-neutral-800 overflow-hidden shadow-md">
+    <div class="divide-y divide-neutral-800">
+      <% @incidents.each do |incident| %>
+        <%= link_to incident_path(incident), class: "p-4 flex items-center justify-between hover:bg-neutral-850/50 transition group cursor-pointer block" do %>
+          <!-- Left: Incident Title & Affected Service -->
+          <div class="flex items-center gap-4">
+            <span class="px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider <%= incident.status == 'resolved' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20 animate-pulse' %>">
+              <%= incident.status %>
+            </span>
+
+            <div>
+              <div class="font-semibold text-white group-hover:text-blue-500 transition text-sm flex items-center gap-2">
+                <span><%= incident.title %></span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-400 font-mono uppercase"><%= incident.severity %></span>
+              </div>
+              <div class="text-xs text-neutral-400 font-mono mt-0.5">
+                Target: <%= incident.monitor&.name || "Global Infrastructure" %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Duration & Timestamp -->
+          <div class="flex items-center gap-6 text-right text-xs text-neutral-400">
+            <div>
+              <div class="text-neutral-500 font-mono text-[10px] uppercase">Started</div>
+              <div class="text-neutral-300 font-mono"><%= incident.started_at.strftime("%b %d, %H:%M UTC") rescue "Just now" %></div>
+            </div>
+            <% if incident.resolved_at %>
+              <div>
+                <div class="text-neutral-500 font-mono text-[10px] uppercase">Resolved</div>
+                <div class="text-emerald-400 font-mono"><%= incident.resolved_at.strftime("%b %d, %H:%M UTC") %></div>
+              </div>
+            <% end %>
+            <svg class="w-4 h-4 text-neutral-500 group-hover:text-neutral-300 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

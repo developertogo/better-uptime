@@ -1,0 +1,58 @@
+<% content_for :section_title, "Edit Monitor: #{@monitor.name}" %>
+
+<div class="max-w-3xl mx-auto flex flex-col gap-6">
+  <div>
+    <%= link_to monitor_path(@monitor), class: "text-xs font-mono text-neutral-400 hover:text-white flex items-center gap-1 mb-2" do %>
+      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      Back to Monitor
+    <% end %>
+    <h1 class="text-2xl font-bold text-white tracking-tight">Edit Monitor</h1>
+    <p class="text-sm text-neutral-400 mt-1">Configure probe settings, check intervals, and expected response codes.</p>
+  </div>
+
+  <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-6 shadow-xl">
+    <%= form_with model: @monitor, url: monitor_path(@monitor), method: :patch, class: "flex flex-col gap-5" do |f| %>
+      <div>
+        <%= f.label :name, "Monitor Name", class: "block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1.5" %>
+        <%= f.text_field :name, class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500 font-sans" %>
+      </div>
+
+      <div>
+        <%= f.label :url, "Target URL or Hostname", class: "block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1.5" %>
+        <%= f.text_field :url, class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500 font-mono" %>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <%= f.label :monitor_type, "Monitor Type", class: "block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1.5" %>
+          <%= f.select :monitor_type, [["HTTP / HTTPS", "http"], ["Ping (ICMP)", "ping"], ["SSL Certificate", "ssl"], ["TCP Port", "port"]], {}, class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500" %>
+        </div>
+
+        <div>
+          <%= f.label :expected_status_code, "Expected Status Code", class: "block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1.5" %>
+          <%= f.number_field :expected_status_code, class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500 font-mono" %>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <%= f.label :check_frequency_seconds, "Check Frequency", class: "block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1.5" %>
+          <%= f.select :check_frequency_seconds, [["Every 30 seconds", 30], ["Every 1 minute", 60], ["Every 3 minutes", 180], ["Every 5 minutes", 300]], {}, class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500" %>
+        </div>
+
+        <div>
+          <%= f.label :timeout_seconds, "Timeout (Seconds)", class: "block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1.5" %>
+          <%= f.number_field :timeout_seconds, class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500 font-mono" %>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-4 border-t border-neutral-800">
+        <%= button_to "Delete Monitor", monitor_path(@monitor), method: :delete, data: { turbo_confirm: "Are you sure you want to delete this monitor?" }, class: "px-4 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-semibold transition cursor-pointer" %>
+        <div class="flex items-center gap-3">
+          <%= link_to "Cancel", monitor_path(@monitor), class: "px-4 py-2 rounded-lg text-sm text-neutral-400 hover:text-white transition" %>
+          <%= f.submit "Save Changes", class: "px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition cursor-pointer shadow-md" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

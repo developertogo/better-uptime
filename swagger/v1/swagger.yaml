@@ -1,0 +1,29 @@
+openapi: 3.1.0
+info:
+  title: BetterUptime REST API
+  version: v1
+  description: High-throughput uptime monitoring, incident management, and telemetry API.
+paths:
+  /api/v1/monitors:
+    get:
+      summary: List all uptime monitors
+      responses:
+        '200':
+          description: Successful JSON:API response
+    post:
+      summary: Create an uptime monitor
+      responses:
+        '201':
+          description: Monitor created successfully
+  /api/v1/incidents:
+    get:
+      summary: List all incidents
+      responses:
+        '200':
+          description: Successful JSON:API response
+  /api/v1/telemetry/metrics:
+    post:
+      summary: Ingest telemetry metrics
+      responses:
+        '202':
+          description: Metrics accepted for storage

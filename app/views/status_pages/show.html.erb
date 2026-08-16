@@ -1,0 +1,57 @@
+<% content_for :title, @status_page.name %>
+
+<div class="max-w-4xl mx-auto flex flex-col gap-8 py-4">
+  <!-- Status Page Hero Banner (Softened Neutral Background with Subtle Emerald Accent) -->
+  <div class="p-8 rounded-2xl bg-neutral-900 border border-emerald-500/30 shadow-xl flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <div class="h-11 w-11 rounded-full bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center shrink-0">
+        <svg width="24" height="24" class="text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <div>
+        <h1 class="text-2xl font-bold text-white tracking-tight"><%= @status_page.headline %></h1>
+        <p class="text-xs text-neutral-400 mt-1">Updated in real-time. Monitored from 12 global regions.</p>
+      </div>
+    </div>
+    <button onclick="alert('Subscribed to status page updates!')" class="px-4 py-2.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-white border border-neutral-700 shadow transition cursor-pointer">
+      Subscribe to Updates
+    </button>
+  </div>
+
+  <!-- System Components List -->
+  <div class="p-6 rounded-2xl bg-neutral-900 border border-neutral-800 shadow-md flex flex-col gap-4">
+    <h2 class="text-xs font-bold text-neutral-400 uppercase tracking-wider">System Services & APIs</h2>
+    <div class="divide-y divide-neutral-800">
+      <% @components.each do |comp| %>
+        <div class="py-4 flex items-center justify-between">
+          <span class="font-medium text-neutral-200 text-sm"><%= comp.name %></span>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-emerald-400 capitalize"><%= comp.status.humanize %></span>
+            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Past Incidents History -->
+  <div class="p-6 rounded-2xl bg-neutral-900 border border-neutral-800 shadow-md flex flex-col gap-4">
+    <h2 class="text-xs font-bold text-neutral-400 uppercase tracking-wider">Recent Incident History</h2>
+    <div class="divide-y divide-neutral-800">
+      <% if @recent_incidents.any? %>
+        <% @recent_incidents.each do |inc| %>
+          <div class="py-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <div class="font-semibold text-white text-sm"><%= inc.title %></div>
+              <span class="text-xs text-neutral-500 font-mono"><%= inc.started_at.strftime("%B %d, %Y") %></span>
+            </div>
+            <p class="text-xs text-neutral-400"><%= inc.root_cause.presence || "All affected services recovered with zero data loss." %></p>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="py-6 text-center text-xs font-mono text-neutral-500">
+          No incidents reported in the last 90 days.
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

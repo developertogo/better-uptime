@@ -1,0 +1,65 @@
+<% content_for :section_title, @monitor.name %>
+
+<div class="flex flex-col gap-6 max-w-7xl mx-auto">
+  <!-- Top Monitor Status Banner -->
+  <div class="p-6 rounded-xl bg-[#0F172A]/80 border border-slate-800/80 shadow-xl flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <span class="flex h-4 w-4 relative">
+        <% if @monitor.up? %>
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-4 w-4 bg-emerald-500"></span>
+        <% else %>
+          <span class="relative inline-flex rounded-full h-4 w-4 bg-rose-500"></span>
+        <% end %>
+      </span>
+      <div>
+        <h1 class="text-xl font-bold text-white tracking-tight"><%= @monitor.name %></h1>
+        <div class="text-xs text-slate-400 font-mono mt-0.5"><%= @monitor.url %></div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-6">
+      <div class="text-right">
+        <div class="text-xs text-slate-400 uppercase font-semibold">Current Latency</div>
+        <div class="text-base font-mono font-bold text-slate-200 tabular-nums"><%= @monitor.current_response_time_ms %> ms</div>
+      </div>
+      <div class="text-right">
+        <div class="text-xs text-slate-400 uppercase font-semibold">90-Day SLA</div>
+        <div class="text-base font-mono font-bold text-emerald-400 tabular-nums"><%= @monitor.uptime_percent_90d %>%</div>
+      </div>
+      <%= link_to "Edit", edit_monitor_path(@monitor), class: "px-3.5 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-white transition" %>
+      <%= button_to "Delete", monitor_path(@monitor), method: :delete, data: { turbo_confirm: "Are you sure you want to remove this monitor?" }, class: "px-3.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-semibold transition cursor-pointer" %>
+    </div>
+  </div>
+
+  <!-- Ping History / Response Time Section -->
+  <div class="p-6 rounded-xl bg-[#0F172A]/80 border border-slate-800/80 shadow-xl flex flex-col gap-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-sm font-bold text-white uppercase tracking-wider">Recent Probe Checks (24 Hours)</h2>
+      <span class="text-xs text-slate-500 font-mono">Checked every <%= @monitor.check_frequency_seconds %>s</span>
+    </div>
+
+    <% if @ping_results.any? %>
+      <div class="divide-y divide-slate-800/60 text-xs font-mono">
+        <% @ping_results.reverse.first(10).each do |ping| %>
+          <div class="py-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase <%= ping[:status] == 'up' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20' %>">
+                <%= ping[:status] %>
+              </span>
+              <span class="text-slate-400"><%= ping[:timestamp].strftime("%Y-%m-%d %H:%M:%S UTC") rescue Time.current.to_s %></span>
+            </div>
+            <div class="flex items-center gap-4">
+              <span class="text-slate-300">HTTP <%= ping[:status_code] || 200 %></span>
+              <span class="text-slate-200 font-semibold tabular-nums"><%= ping[:response_time_ms] %> ms</span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="py-12 text-center text-slate-500 text-xs font-mono">
+        No ping checks recorded yet. Running next background cycle...
+      </div>
+    <% end %>
+  </div>
+</div>

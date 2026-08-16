@@ -1,0 +1,47 @@
+<% content_for :section_title, "Settings / Single Sign-On" %>
+
+<div class="max-w-4xl mx-auto flex flex-col gap-6">
+  <div>
+    <h1 class="text-2xl font-bold text-white tracking-tight">Single Sign-On (SAML / OIDC)</h1>
+    <p class="text-xs text-neutral-400 mt-1">Configure enterprise identity providers (Okta, Azure AD, Google Workspace).</p>
+  </div>
+
+  <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-6 shadow-md">
+    <%= form_with model: @sso, url: settings_sso_path, method: :patch, class: "flex flex-col gap-5" do |f| %>
+      <div class="flex items-center justify-between pb-4 border-b border-neutral-800">
+        <div>
+          <div class="text-sm font-semibold text-white">Enable SSO Login</div>
+          <div class="text-xs text-neutral-400">Allow team members to authenticate via your identity provider.</div>
+        </div>
+        <input type="checkbox" name="sso_configuration[enabled]" value="1" <%= 'checked' if @sso.enabled? %> class="w-4 h-4 rounded text-blue-600 bg-neutral-950 border-neutral-700">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">Provider Protocol</label>
+          <select name="sso_configuration[provider]" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500">
+            <option value="saml" <%= 'selected' if @sso.provider == 'saml' %>>SAML 2.0</option>
+            <option value="oidc" <%= 'selected' if @sso.provider == 'oidc' %>>OpenID Connect (OIDC)</option>
+            <option value="okta" <%= 'selected' if @sso.provider == 'okta' %>>Okta</option>
+            <option value="google" <%= 'selected' if @sso.provider == 'google' %>>Google Workspace</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">Identity Provider Entity ID</label>
+          <input type="text" name="sso_configuration[idp_entity_id]" value="<%= @sso.idp_entity_id %>" placeholder="https://idp.example.com/entity" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-mono">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">SSO Endpoint URL</label>
+        <input type="url" name="sso_configuration[idp_sso_url]" value="<%= @sso.idp_sso_url %>" placeholder="https://idp.example.com/sso/saml" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-mono">
+      </div>
+
+      <div class="pt-4 flex justify-end">
+        <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg shadow transition">
+          Save SSO Settings
+        </button>
+      </div>
+    <% end %>
+  </div>
+</div>

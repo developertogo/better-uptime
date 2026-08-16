@@ -1,0 +1,53 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "BetterUptime REST API",
+    "version": "v1",
+    "description": "High-throughput uptime monitoring, incident management, and telemetry API."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/monitors": {
+      "get": {
+        "summary": "List all uptime monitors",
+        "responses": {
+          "200": {
+            "description": "Successful JSON:API response"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create an uptime monitor",
+        "responses": {
+          "201": {
+            "description": "Monitor created successfully"
+          }
+        }
+      }
+    },
+    "/incidents": {
+      "get": {
+        "summary": "List all incidents",
+        "responses": {
+          "200": {
+            "description": "Successful JSON:API response"
+          }
+        }
+      }
+    },
+    "/telemetry/metrics": {
+      "post": {
+        "summary": "Ingest telemetry metrics",
+        "responses": {
+          "202": {
+            "description": "Metrics accepted for storage"
+          }
+        }
+      }
+    }
+  }
+}
