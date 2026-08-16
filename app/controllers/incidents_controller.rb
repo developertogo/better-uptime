@@ -42,8 +42,9 @@ class IncidentsController < ApplicationController
   end
 
   def show
-    @incident = Incident.includes(:monitor, :incident_timelines).find(params[:id])
+    @incident = Incident.includes(:monitor, :incident_timelines, :otel_spans).find(params[:id])
     @timelines = @incident.incident_timelines.order(created_at: :asc)
+    @correlated_spans = @incident.otel_spans.recent
   end
 
   def update_status

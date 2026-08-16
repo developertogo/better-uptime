@@ -2,6 +2,20 @@ Rails.application.routes.draw do
   get "/api/docs", to: "docs#index"
   get "/search", to: "search#index"
 
+  # Standard OpenTelemetry (OTel) OTLP HTTP Ingestion Endpoints (POST /v1/logs, /v1/traces, /v1/metrics)
+  scope :v1, as: :otel_v1 do
+    post "logs", to: "otel/ingestion#logs"
+    post "traces", to: "otel/ingestion#traces"
+    post "metrics", to: "otel/ingestion#metrics"
+  end
+
+  # Fallback for browser GET requests to /v1/logs or /v1/traces -> redirect to UI explorer
+  get "/v1/logs", to: redirect("/logs")
+  get "/v1/traces", to: redirect("/logs")
+
+  # Logs & Exceptions Explorer UI (GET /logs)
+  resources :logs, only: [:index, :show]
+
   root "monitors#index"
 
   resources :monitors

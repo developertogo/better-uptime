@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_08_16_000000) do
+ActiveRecord::Schema[8.0].define(version: 2026_08_16_010000) do
   create_table "api_keys", force: :cascade do |t|
     t.integer "team_id", null: false
     t.string "name", null: false
@@ -52,6 +52,20 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_16_000000) do
     t.integer "escalate_after_minutes", default: 5
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "incident_otel_correlations", force: :cascade do |t|
+    t.integer "incident_id", null: false
+    t.integer "otel_span_id"
+    t.string "trace_id", null: false
+    t.string "correlation_reason", default: "temporal_outage_window"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deleted_at"], name: "index_incident_otel_correlations_on_deleted_at"
+    t.index ["incident_id"], name: "index_incident_otel_correlations_on_incident_id"
+    t.index ["otel_span_id"], name: "index_incident_otel_correlations_on_otel_span_id"
+    t.index ["trace_id"], name: "index_incident_otel_correlations_on_trace_id"
   end
 
   create_table "incident_timelines", force: :cascade do |t|
@@ -142,6 +156,86 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_16_000000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["team_id"], name: "index_organization_settings_on_team_id"
+  end
+
+  create_table "otel_exception_issues", force: :cascade do |t|
+    t.integer "team_id"
+    t.string "fingerprint", null: false
+    t.string "exception_type", null: false
+    t.string "title", null: false
+    t.text "sample_stacktrace"
+    t.string "service_name", default: "unknown_service"
+    t.integer "occurrences_count", default: 1
+    t.datetime "first_seen_at", null: false
+    t.datetime "last_seen_at", null: false
+    t.string "status", default: "unresolved"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deleted_at"], name: "index_otel_exception_issues_on_deleted_at"
+    t.index ["fingerprint"], name: "index_otel_exception_issues_on_fingerprint", unique: true
+    t.index ["team_id"], name: "index_otel_exception_issues_on_team_id"
+  end
+
+  create_table "otel_logs", force: :cascade do |t|
+    t.integer "team_id"
+    t.string "trace_id"
+    t.string "span_id"
+    t.datetime "timestamp", null: false
+    t.integer "severity_number", default: 9
+    t.string "severity_text", default: "INFO"
+    t.text "body", null: false
+    t.string "service_name", default: "unknown_service"
+    t.json "attributes_json", default: {}
+    t.json "resource_attributes", default: {}
+    t.string "exception_type"
+    t.text "exception_message"
+    t.text "exception_stacktrace"
+    t.string "fingerprint"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deleted_at"], name: "index_otel_logs_on_deleted_at"
+    t.index ["fingerprint"], name: "index_otel_logs_on_fingerprint"
+    t.index ["service_name"], name: "index_otel_logs_on_service_name"
+    t.index ["severity_text"], name: "index_otel_logs_on_severity_text"
+    t.index ["span_id"], name: "index_otel_logs_on_span_id"
+    t.index ["team_id"], name: "index_otel_logs_on_team_id"
+    t.index ["timestamp"], name: "index_otel_logs_on_timestamp"
+    t.index ["trace_id"], name: "index_otel_logs_on_trace_id"
+  end
+
+  create_table "otel_spans", force: :cascade do |t|
+    t.integer "team_id"
+    t.string "trace_id", null: false
+    t.string "span_id", null: false
+    t.string "parent_span_id"
+    t.string "name", null: false
+    t.string "kind", default: "INTERNAL"
+    t.string "service_name", default: "unknown_service"
+    t.datetime "start_time", null: false
+    t.datetime "end_time", null: false
+    t.integer "duration_ms", default: 0
+    t.string "status_code", default: "UNSET"
+    t.string "status_message"
+    t.json "attributes_json", default: {}
+    t.json "events_json", default: []
+    t.json "resource_attributes", default: {}
+    t.string "exception_type"
+    t.text "exception_message"
+    t.text "exception_stacktrace"
+    t.string "fingerprint"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deleted_at"], name: "index_otel_spans_on_deleted_at"
+    t.index ["fingerprint"], name: "index_otel_spans_on_fingerprint"
+    t.index ["parent_span_id"], name: "index_otel_spans_on_parent_span_id"
+    t.index ["service_name"], name: "index_otel_spans_on_service_name"
+    t.index ["span_id"], name: "index_otel_spans_on_span_id"
+    t.index ["start_time"], name: "index_otel_spans_on_start_time"
+    t.index ["team_id"], name: "index_otel_spans_on_team_id"
+    t.index ["trace_id"], name: "index_otel_spans_on_trace_id"
   end
 
   create_table "sso_configurations", force: :cascade do |t|
@@ -257,9 +351,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_16_000000) do
 
   add_foreign_key "api_keys", "teams"
   add_foreign_key "billing_subscriptions", "teams"
+  add_foreign_key "incident_otel_correlations", "incidents"
+  add_foreign_key "incident_otel_correlations", "otel_spans"
   add_foreign_key "incident_timelines", "incidents"
   add_foreign_key "incidents", "monitors"
   add_foreign_key "organization_settings", "teams"
+  add_foreign_key "otel_exception_issues", "teams"
+  add_foreign_key "otel_logs", "teams"
+  add_foreign_key "otel_spans", "teams"
   add_foreign_key "sso_configurations", "teams"
   add_foreign_key "status_page_components", "monitors"
   add_foreign_key "status_page_components", "status_pages"

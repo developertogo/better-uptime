@@ -4,6 +4,8 @@ class Incident < ApplicationRecord
   include SoftDeletable
   belongs_to :monitor, class_name: "UptimeMonitor", optional: true
   has_many :incident_timelines, dependent: :destroy
+  has_many :incident_otel_correlations, dependent: :destroy
+  has_many :otel_spans, through: :incident_otel_correlations
 
   validates :title, presence: true
   validates :status, inclusion: { in: %w[investigating identified monitoring resolved] }

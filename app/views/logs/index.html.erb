@@ -1,0 +1,117 @@
+<% content_for :section_title, "Logs & OTel Traces" %>
+
+<div class="flex flex-col gap-6 max-w-7xl mx-auto">
+  <!-- Top Action Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-white tracking-tight">OpenTelemetry Log Stream</h1>
+      <p class="text-xs text-neutral-400 mt-1">Live ingested OTLP logs, structured traces, and fingerprinted exception clusters.</p>
+    </div>
+    
+    <div class="flex items-center gap-3">
+      <!-- OTel Endpoint Info Pill -->
+      <div class="px-3 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800 text-[11px] font-mono text-neutral-400 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>OTLP Endpoint: <strong class="text-white">/v1/logs</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Exception Clusters Card -->
+  <% if @exception_issues.any? %>
+    <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-5 shadow-md flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-neutral-300 uppercase tracking-wider flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <span>Active Exception Fingerprints (<%= @exception_issues.count %>)</span>
+        </span>
+        <span class="text-[11px] text-neutral-500 font-mono">Auto-grouped by stack frame</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <% @exception_issues.each do |issue| %>
+          <div class="p-3 rounded-lg bg-neutral-950/80 border border-neutral-800/80 flex items-center justify-between">
+            <div class="min-w-0 pr-3">
+              <div class="text-xs font-bold text-rose-400 truncate"><%= issue.title %></div>
+              <div class="text-[10px] text-neutral-500 font-mono mt-0.5"><%= issue.service_name %> • Last seen <%= time_ago_in_words(issue.last_seen_at) %> ago</div>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20 text-xs font-mono font-bold shrink-0">
+              <%= issue.occurrences_count %>x
+            </span>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Search & Severity Filter Bar -->
+  <div class="flex items-center justify-between gap-4 border-b border-neutral-800 pb-3">
+    <!-- Filter Pills -->
+    <div class="flex items-center gap-2 text-xs font-medium">
+      <%= link_to "All Logs", logs_path(level: "all", q: @query), class: "px-3 py-1 rounded-full transition #{ @level == 'all' ? 'bg-neutral-800 text-white font-semibold border border-neutral-700' : 'text-neutral-400 hover:text-white' }" %>
+      <%= link_to "Errors Only", logs_path(level: "error", q: @query), class: "px-3 py-1 rounded-full transition #{ @level == 'error' ? 'bg-rose-500/20 text-rose-300 font-semibold border border-rose-500/30' : 'text-neutral-400 hover:text-white' }" %>
+      <%= link_to "Warnings", logs_path(level: "warn", q: @query), class: "px-3 py-1 rounded-full transition #{ @level == 'warn' ? 'bg-amber-500/20 text-amber-300 font-semibold border border-amber-500/30' : 'text-neutral-400 hover:text-white' }" %>
+      <%= link_to "Info", logs_path(level: "info", q: @query), class: "px-3 py-1 rounded-full transition #{ @level == 'info' ? 'bg-blue-500/20 text-blue-300 font-semibold border border-blue-500/30' : 'text-neutral-400 hover:text-white' }" %>
+    </div>
+
+    <!-- Live Search Input Form -->
+    <%= form_with url: logs_path, method: :get, class: "flex items-center gap-2" do %>
+      <input type="hidden" name="level" value="<%= @level %>">
+      <input 
+        type="text" 
+        name="q" 
+        value="<%= @query %>" 
+        placeholder="Filter logs or errors..." 
+        class="bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-1 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-blue-500 w-64"
+      >
+    <% end %>
+  </div>
+
+  <!-- Live Log Stream Feed -->
+  <div class="bg-neutral-900 rounded-xl border border-neutral-800 overflow-hidden shadow-md font-mono text-xs">
+    <% if @logs.any? %>
+      <div class="divide-y divide-neutral-800/80">
+        <% @logs.each do |log| %>
+          <div class="p-3.5 hover:bg-neutral-850/60 transition flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="text-[10px] text-neutral-500"><%= log.timestamp.strftime("%H:%M:%S.%L") %></span>
+                
+                <!-- Severity Badge -->
+                <span class="px-1.5 py-0.2 rounded text-[10px] font-bold uppercase <%= log.error? ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' : (log.warn? ? 'bg-amber-500/20 text-amber-400' : 'bg-blue-500/20 text-blue-400') %>">
+                  <%= log.severity_text %>
+                </span>
+
+                <!-- Service Name -->
+                <span class="text-neutral-400 text-[11px] font-bold"><%= log.service_name %></span>
+              </div>
+
+              <!-- Trace ID link if available -->
+              <% if log.trace_id.present? %>
+                <span class="text-[10px] text-neutral-500 bg-neutral-950 px-2 py-0.5 rounded border border-neutral-800">
+                  Trace: <span class="text-blue-400"><%= log.trace_id.truncate(14) %></span>
+                </span>
+              <% end %>
+            </div>
+
+            <!-- Body Message -->
+            <div class="text-neutral-200 text-xs font-sans pl-1">
+              <%= log.body %>
+            </div>
+
+            <!-- Stacktrace if present -->
+            <% if log.exception_stacktrace.present? %>
+              <div class="mt-2 p-2.5 rounded bg-neutral-950 text-rose-300 text-[11px] font-mono border border-neutral-800/80 overflow-x-auto whitespace-pre">
+<%= log.exception_stacktrace %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="p-12 text-center text-neutral-500 font-sans text-xs">
+        No log records match your filter criteria.
+      </div>
+    <% end %>
+  </div>
+</div>
