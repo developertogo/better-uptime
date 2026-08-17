@@ -32,7 +32,7 @@ gem "rswag-ui"
 # Security & OWASP Hardening
 gem "bcrypt", "~> 3.1.7"
 gem "rotp", "~> 6.3"
-gem "rqrcode", "~> 2.2"
+gem "rqrcode", "~> 3.2"
 gem "rack-attack", "~> 6.7"
 
 # Swappable Production Drivers (Redis & ClickHouse)
