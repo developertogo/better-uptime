@@ -36,7 +36,7 @@ gem "rqrcode", "~> 2.2"
 gem "rack-attack", "~> 6.7"
 
 # Swappable Production Drivers (Redis & ClickHouse)
-gem "redis", "~> 5.3", require: false
+gem "redis", "~> 6.0", require: false
 gem "clickhouse-ruby", require: false
 gem "faraday", "~> 2.10"
 gem "concurrent-ruby", "~> 1.3"
