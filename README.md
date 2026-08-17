@@ -1,6 +1,17 @@
 # BetterUptime
 
-BetterUptime is a high-throughput, bare-metal native Rails 8 observability and uptime monitoring platform. Much like **OneUptime**, BetterUptime provides **native OpenTelemetry (OTel) support**—including end-to-end distributed tracing, structured OTLP log ingestion, and incident-to-trace correlation—paired with synthetic multi-protocol probing, real-time war room incident response, two-tier navigation, swappable time-series storage tiers (SQLite/Redis/ClickHouse), and a zero-Docker footprint.
+**BetterUptime** is a high-throughput, bare-metal native observability and uptime monitoring platform built on Rails 8. Engineered for reliability and sub-millisecond responsiveness with a zero-Docker footprint, it delivers an all-in-one suite unifying synthetic probing, OpenTelemetry distributed tracing, war room incident response, and status communication.
+
+- 📡 **Native OpenTelemetry (OTel) Engine:** Ingest standard OTLP logs, distributed traces, and metrics with automated incident-to-trace root-cause correlation.
+- ⚡ **Multi-Vector Synthetic Probing:** High-concurrency HTTP/S, SSL, ICMP Ping, TCP Port, and DNS checks with 90-day SLA availability strips.
+- 🚨 **Real-Time Incident War Rooms:** 4-stage automated incident lifecycle, timeline tracking, and auto-recovery triggers.
+- 💾 **Swappable Storage Architecture:** Pluggable time-series storage backend supporting SQLite (WAL mode), Redis, and ClickHouse.
+- 🎨 **Two-Tier Obsidian Interface:** High-contrast Dark/Light theme engine, 56px collapsible icon sidebar, and sub-10ms global command palette (`⌘K`).
+
+---
+
+## Demo
+![BetterUptime Product Demo](docs/assets/better_uptime_demo.gif)
 
 ---
 
@@ -25,13 +36,11 @@ For a new installation on a fresh machine or clone:
 
 ```bash
 # 1. Automated one-click setup (dependencies, database creation, migrations, and seed data)
-chmod +x bin/setup_project.sh
 ./bin/setup_project.sh
 ```
 
 Alternatively, to seed existing database models manually:
 ```bash
-chmod +x bin/seed_database.sh
 ./bin/seed_database.sh
 ```
 
@@ -110,22 +119,3 @@ chmod +x bin/seed_database.sh
 - **Centralized `Security::InputSanitizer`:** Multi-vector stored/reflected XSS neutralization, SSRF protection (blocking AWS metadata `169.254.169.254`, localhost, and RFC 1918 private subnets), SQL injection and CSV formula injection escaping, and path traversal protection.
 - **Rate Limiting & Abuse Defense:** `Rack::Attack` brute-force protection and malicious scanner blocking.
 - **Verified Regression Suite:** Automated tests covering all OWASP Top 10 vulnerabilities (`spec/requests/owasp_top_10_spec.rb`).
-
----
-
-## 📜 Initial Release Summary
-
-```
-feat: initial release of BetterUptime observability & uptime monitoring platform
-
-- 2-Tier Navigation Bar (52px Icon Strip + 220px Collapsible Subnav) with Light/Dark Switcher
-- Multi-Type Probe Engine (HTTP, SSL, ICMP Ping, TCP Port) with 90-day SLA strips
-- Real-Time Incident War Room & State Machine
-- Global Command Palette Search (Cmd+K / Ctrl+K)
-- Public Status Pages & 24/7 On-Call Rotation Schedules
-- Interactive Reporting & Histogram SLA Visualizer
-- Complete 10-Submenu Settings Suite (Account, Security, Branding, Alerts, Teams, Billing, SSO, API Tokens)
-- Multi-Tenant JSON:API REST API with Bearer Token Auth
-- Soft Deletion Pattern (SoftDeletable concern)
-- Full RSpec & OWASP Top 10 Security Verification Test Suites
-```

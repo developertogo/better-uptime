@@ -305,6 +305,23 @@
       html.light #cmd-palette-modal .border-t span {
         color: #475569 !important;
       }
+      /* Search Result Items in Light Mode - Soften contrast and hover */
+      html.light #cmd-palette-results a {
+        color: #1E293B !important;
+      }
+      html.light #cmd-palette-results a:hover {
+        background-color: #F1F5F9 !important; /* Soft slate-100 instead of dark gray */
+        color: #0F172A !important;
+      }
+      html.light #cmd-palette-results a span.text-neutral-500 {
+        color: #64748B !important;
+      }
+      html.light #cmd-palette-results a:hover span.text-neutral-500 {
+        color: #475569 !important;
+      }
+      html.light #cmd-palette-results .text-\[10px\] {
+        color: #64748B !important;
+      }
     </style>
   </head>
 
@@ -760,45 +777,45 @@
 
         let html = '';
         if (data.monitors.length > 0) {
-          html += `<div class="text-[10px] uppercase font-bold text-neutral-500 px-3 py-1 mt-1">Monitors</div>`;
+          html += `<div class="text-[10px] uppercase font-bold text-neutral-500 dark:text-neutral-500 px-3 py-1 mt-1">Monitors</div>`;
           data.monitors.forEach(m => {
             html += `
-              <a href="${m.path}" class="flex items-center justify-between p-2.5 rounded-lg hover:bg-neutral-800 transition group text-white">
+              <a href="${m.path}" class="flex items-center justify-between p-2.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition group text-neutral-900 dark:text-white">
                 <div class="flex items-center gap-2.5">
                   <span class="w-2 h-2 rounded-full ${m.status === 'up' ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
-                  <span class="font-medium group-hover:text-blue-400 transition">${m.name}</span>
+                  <span class="font-medium group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">${m.name}</span>
                 </div>
-                <span class="text-neutral-500 font-mono text-[11px]">${m.url}</span>
+                <span class="text-neutral-500 dark:text-neutral-500 font-mono text-[11px]">${m.url}</span>
               </a>
             `;
           });
         }
 
         if (data.incidents.length > 0) {
-          html += `<div class="text-[10px] uppercase font-bold text-neutral-500 px-3 py-1 mt-2">Incidents</div>`;
+          html += `<div class="text-[10px] uppercase font-bold text-neutral-500 dark:text-neutral-500 px-3 py-1 mt-2">Incidents</div>`;
           data.incidents.forEach(i => {
             html += `
-              <a href="${i.path}" class="flex items-center justify-between p-2.5 rounded-lg hover:bg-neutral-800 transition group text-white">
+              <a href="${i.path}" class="flex items-center justify-between p-2.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition group text-neutral-900 dark:text-white">
                 <div class="flex items-center gap-2.5">
-                  <span class="px-1.5 py-0.5 rounded text-[9px] uppercase font-bold ${i.status === 'resolved' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}">${i.status}</span>
-                  <span class="font-medium group-hover:text-blue-400 transition">${i.name}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] uppercase font-bold ${i.status === 'resolved' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'}">${i.status}</span>
+                  <span class="font-medium group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">${i.name}</span>
                 </div>
-                <span class="text-neutral-500 text-[11px]">${i.url}</span>
+                <span class="text-neutral-500 dark:text-neutral-500 text-[11px]">${i.url}</span>
               </a>
             `;
           });
         }
 
         if (data.status_pages.length > 0) {
-          html += `<div class="text-[10px] uppercase font-bold text-neutral-500 px-3 py-1 mt-2">Status Pages</div>`;
+          html += `<div class="text-[10px] uppercase font-bold text-neutral-500 dark:text-neutral-500 px-3 py-1 mt-2">Status Pages</div>`;
           data.status_pages.forEach(sp => {
             html += `
-              <a href="${sp.path}" class="flex items-center justify-between p-2.5 rounded-lg hover:bg-neutral-800 transition group text-white">
+              <a href="${sp.path}" class="flex items-center justify-between p-2.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition group text-neutral-900 dark:text-white">
                 <div class="flex items-center gap-2.5">
-                  <span class="text-blue-400 font-bold">📢</span>
-                  <span class="font-medium group-hover:text-blue-400 transition">${sp.name}</span>
+                  <span class="text-blue-500 dark:text-blue-400 font-bold">📢</span>
+                  <span class="font-medium group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">${sp.name}</span>
                 </div>
-                <span class="text-neutral-500 font-mono text-[11px]">${sp.url}</span>
+                <span class="text-neutral-500 dark:text-neutral-500 font-mono text-[11px]">${sp.url}</span>
               </a>
             `;
           });
