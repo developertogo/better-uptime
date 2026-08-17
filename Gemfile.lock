@@ -334,7 +334,7 @@ GEM
       rubocop-rails (>= 2.30)
     ruby-progressbar (1.13.0)
     securerandom (0.4.1)
-    service_actor (3.9.4)
+    service_actor (5.0.0)
       zeitwerk (>= 1.0)
     shoulda-matchers (8.0.1)
       activesupport (>= 7.2)
@@ -442,7 +442,7 @@ DEPENDENCIES
   rswag-specs
   rswag-ui
   rubocop-rails-omakase
-  service_actor (~> 3.8)
+  service_actor (~> 5.0)
   shoulda-matchers
   solid_cable
   solid_cache
