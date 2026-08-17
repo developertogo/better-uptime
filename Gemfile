@@ -47,7 +47,7 @@ gem "dotenv-rails", groups: [:development, :test]
 
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ]
-  gem "rspec-rails", "~> 7.1"
+  gem "rspec-rails", "~> 8.0"
   gem "factory_bot_rails"
   gem "shoulda-matchers"
   gem "webmock"
