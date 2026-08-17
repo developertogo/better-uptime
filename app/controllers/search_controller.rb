@@ -2,7 +2,8 @@
 
 class SearchController < ApplicationController
   def index
-    query = params[:q].to_s.strip
+    raw_query = params[:q].to_s.strip[0..150]
+    query = ActionController::Base.helpers.strip_tags(raw_query).strip
 
     if query.blank?
       render json: { monitors: [], incidents: [], status_pages: [] }

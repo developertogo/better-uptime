@@ -23,17 +23,17 @@
       <%= form_with model: StatusPage.new, url: status_pages_path, method: :post, class: "flex flex-col gap-4" do |f| %>
         <div>
           <%= f.label :name, "Status Page Name", class: "block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1.5" %>
-          <%= f.text_field :name, placeholder: "e.g. Acme Corp System Status", required: true, class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500" %>
+          <%= f.text_field :name, placeholder: "e.g. Acme Corp System Status", required: true, maxlength: 100, pattern: "^(?!.*<script).*$", title: "Page name cannot contain script tags", class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500" %>
         </div>
 
         <div>
           <%= f.label :subdomain, "Subdomain", class: "block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1.5" %>
-          <%= f.text_field :subdomain, placeholder: "acme-status", required: true, class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500 font-mono" %>
+          <%= f.text_field :subdomain, placeholder: "acme-status", required: true, maxlength: 63, pattern: "^[a-z0-9-]+$", title: "Subdomain must contain only lowercase letters, numbers, and hyphens", class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500 font-mono" %>
         </div>
 
         <div>
           <%= f.label :headline, "Headline", class: "block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1.5" %>
-          <%= f.text_field :headline, value: "All Systems Operational", class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500" %>
+          <%= f.text_field :headline, value: "All Systems Operational", maxlength: 120, pattern: "^(?!.*<script).*$", title: "Headline cannot contain script tags", class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500" %>
         </div>
 
         <div class="flex items-center justify-end gap-3 pt-3 border-t border-neutral-800">

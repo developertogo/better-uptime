@@ -14,15 +14,15 @@
     <% end %>
 
     <!-- Monitor Name -->
-    <div class="flex flex-col gap-2">
+    <div class="flex flex-col gap-2 w-full">
       <%= f.label :name, "Monitor Name", class: "text-xs font-semibold text-slate-300 uppercase tracking-wider" %>
-      <%= f.text_field :name, placeholder: "e.g. Production API Gateway", class: "bg-slate-900 border border-slate-800 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 transition font-sans" %>
+      <%= f.text_field :name, required: true, maxlength: 120, pattern: "^(?!.*<script).*$", title: "Monitor name cannot contain script tags or exceed 120 characters", placeholder: "e.g. Production API Gateway", class: "w-full bg-slate-900 border border-slate-800 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 transition font-sans" %>
     </div>
 
     <!-- URL to monitor -->
-    <div class="flex flex-col gap-2">
+    <div class="flex flex-col gap-2 w-full">
       <%= f.label :url, "URL to monitor", class: "text-xs font-semibold text-slate-300 uppercase tracking-wider" %>
-      <%= f.text_field :url, placeholder: "https://api.yourdomain.com/health", class: "bg-slate-900 border border-slate-800 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 transition font-mono" %>
+      <%= f.url_field :url, required: true, maxlength: 2048, pattern: "https?://.+", title: "Please enter a valid URL starting with http:// or https://", placeholder: "https://api.yourdomain.com/health", class: "w-full bg-slate-900 border border-slate-800 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 transition font-mono" %>
     </div>
 
     <!-- Check Frequency & Timeout -->

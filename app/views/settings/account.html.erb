@@ -10,6 +10,12 @@
 
   <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-6 shadow-md">
     <%= form_with url: settings_account_path, method: :patch, class: "flex flex-col gap-5" do |f| %>
+      <% if @current_user.errors.any? %>
+        <div class="p-4 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm">
+          <%= @current_user.errors.full_messages.to_sentence %>
+        </div>
+      <% end %>
+
       <div class="flex items-center gap-4 pb-5 border-b border-neutral-800">
         <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-md">
           <%= @current_user.first_name[0] rescue 'U' %><%= @current_user.last_name[0] rescue '' %>
@@ -23,22 +29,24 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">First name</label>
-          <input type="text" name="user[first_name]" value="<%= @current_user.first_name %>" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-sans" required>
+          <input type="text" name="user[first_name]" value="<%= @current_user.first_name %>" maxlength="50" pattern="^[\p{L}\p{M}]+(?:[ '\-\.]*[\p{L}\p{M}]+)*$" title="First name only allows letters, spaces, hyphens, and apostrophes (e.g. O'Connor, Jean-Luc)" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-sans" required>
         </div>
         <div>
           <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">Last name</label>
-          <input type="text" name="user[last_name]" value="<%= @current_user.last_name %>" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-sans" required>
+          <input type="text" name="user[last_name]" value="<%= @current_user.last_name %>" maxlength="50" pattern="^[\p{L}\p{M}]+(?:[ '\-\.]*[\p{L}\p{M}]+)*$" title="Last name only allows letters, spaces, hyphens, and apostrophes (e.g. O'Connor, Jean-Luc)" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-sans" required>
         </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">Timezone</label>
-          <input type="text" name="user[time_zone]" value="<%= @current_user.time_zone %>" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-sans">
+          <select name="user[time_zone]" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-sans">
+            <%= time_zone_options_for_select(@current_user.time_zone.presence || "UTC") %>
+          </select>
         </div>
         <div>
           <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">Phone number (for SMS alerts)</label>
-          <input type="text" name="user[phone_number]" value="<%= @current_user.phone_number %>" placeholder="+1 (555) 000-0000" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-sans">
+          <input type="tel" name="user[phone_number]" value="<%= @current_user.phone_number %>" maxlength="25" pattern="^\+?[0-9\s\-\(\)\.]{7,25}$" title="Please enter a valid phone number (e.g. +1 555-123-4567)" placeholder="+1 (555) 000-0000" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-sans">
         </div>
       </div>
 

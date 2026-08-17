@@ -66,6 +66,18 @@ RSpec.describe "Settings Subsystem", type: :request do
     end
   end
 
+  describe "PATCH /settings/security" do
+    it "updates password when meeting complexity requirements" do
+      patch "/settings/security", params: {
+        password: "NewStrongPassword99!",
+        password_confirmation: "NewStrongPassword99!"
+      }
+      expect(response).to redirect_to(settings_security_path)
+      follow_redirect!
+      expect(response.body).to include("Security credentials updated successfully")
+    end
+  end
+
   describe "API Tokens Management" do
     it "creates a new API Token and shows the raw token flash" do
       post "/settings/global-api-tokens", params: { name: "Kubernetes Healthcheck Key" }

@@ -10,11 +10,13 @@ module SoftDeletable
   end
 
   def soft_delete!
-    update!(deleted_at: Time.current)
+    self.deleted_at = Time.current
+    update_columns(deleted_at: deleted_at, updated_at: Time.current)
   end
 
   def restore!
-    update!(deleted_at: nil)
+    self.deleted_at = nil
+    update_columns(deleted_at: nil, updated_at: Time.current)
   end
 
   def deleted?

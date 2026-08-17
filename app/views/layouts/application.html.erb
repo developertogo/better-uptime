@@ -38,16 +38,28 @@
     <style>
       /* Smooth collapsible sidebar transition */
       #secondary-nav {
-        transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.15s ease;
+        transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       }
       #secondary-nav.collapsed {
-        width: 0px !important;
-        opacity: 0 !important;
-        overflow: hidden !important;
-        border-right-width: 0px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        pointer-events: none;
+        width: 56px !important;
+        min-width: 56px !important;
+        overflow-x: hidden !important;
+      }
+      #secondary-nav.collapsed .nav-text,
+      #secondary-nav.collapsed .nav-badge,
+      #secondary-nav.collapsed .nav-header-text,
+      #secondary-nav.collapsed .nav-section-title {
+        display: none !important;
+      }
+      #secondary-nav.collapsed .nav-item {
+        justify-content: center !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+      }
+      #secondary-nav.collapsed .nav-header {
+        justify-content: center !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
       }
       svg {
         max-width: 100%;
@@ -179,13 +191,24 @@
       html.light .text-neutral-500, html.light .text-slate-500 {
         color: #64748B !important;
       }
-      /* Inputs and Form Controls */
-      html.light input, html.light select, html.light textarea {
+      /* Primary Buttons (Create, Save, Submit) in Light Mode */
+      html.light .bg-blue-600, html.light input[type="submit"], html.light button.bg-blue-600 {
+        background-color: #2563EB !important;
+        color: #FFFFFF !important;
+        border-color: #1D4ED8 !important;
+      }
+      html.light .bg-blue-600:hover, html.light input[type="submit"]:hover, html.light button.bg-blue-600:hover {
+        background-color: #1D4ED8 !important;
+        color: #FFFFFF !important;
+      }
+
+      /* Inputs and Form Controls (Exclude submit buttons from white background) */
+      html.light input:not([type="submit"]):not([type="button"]), html.light select, html.light textarea {
         background-color: #FFFFFF !important;
         border-color: #CBD5E1 !important;
         color: #0F172A !important;
       }
-      html.light input:focus, html.light select:focus, html.light textarea:focus {
+      html.light input:not([type="submit"]):not([type="button"]):focus, html.light select:focus, html.light textarea:focus {
         border-color: #3B82F6 !important;
         box-shadow: 0 0 0 1px #3B82F6 !important;
       }
@@ -209,6 +232,77 @@
       /* Code and Pre blocks */
       html.light kbd {
         background-color: #E2E8F0 !important;
+        color: #475569 !important;
+      }
+      /* Rails ActionView field_with_errors wrapper fix */
+      .field_with_errors {
+        display: contents !important;
+      }
+      .field_with_errors input, .field_with_errors select, .field_with_errors textarea {
+        width: 100% !important;
+      }
+
+      /* Logs & Traces Page Light Mode Overrides */
+      html.light .bg-neutral-950\/80, html.light .bg-neutral-950 {
+        background-color: #F8FAFC !important;
+        border-color: #E2E8F0 !important;
+        color: #0F172A !important;
+      }
+      html.light .text-rose-300 {
+        color: #B91C1C !important;
+      }
+      html.light .text-rose-400 {
+        color: #DC2626 !important;
+      }
+      html.light .text-amber-400 {
+        color: #D97706 !important;
+      }
+      html.light .text-blue-400 {
+        color: #2563EB !important;
+      }
+      html.light .hover\:bg-neutral-850\/60:hover {
+        background-color: #F1F5F9 !important;
+      }
+
+      /* Command Palette Modal Light Mode Overrides */
+      html.light #cmd-palette-modal > div {
+        background-color: #FFFFFF !important;
+        border-color: #CBD5E1 !important;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+      }
+      html.light #cmd-palette-modal header, html.light #cmd-palette-modal div:first-child {
+        border-color: #E2E8F0 !important;
+      }
+      html.light #cmd-palette-modal button:hover {
+        background-color: #E2E8F0 !important;
+        color: #0F172A !important;
+      }
+      html.light #cmd-palette-modal button kbd {
+        background-color: #E2E8F0 !important;
+        color: #475569 !important;
+        border: 1px solid #CBD5E1 !important;
+      }
+      html.light #cmd-palette-modal button:hover kbd {
+        background-color: #CBD5E1 !important;
+        color: #0F172A !important;
+      }
+      html.light #cmd-palette-input {
+        color: #0F172A !important;
+      }
+      html.light #cmd-palette-input::placeholder {
+        color: #94A3B8 !important;
+      }
+      html.light #cmd-palette-modal .border-t {
+        background-color: #F8FAFC !important;
+        border-color: #E2E8F0 !important;
+        color: #64748B !important;
+      }
+      html.light #cmd-palette-modal .border-t kbd {
+        background-color: #E2E8F0 !important;
+        color: #1E293B !important;
+        border: 1px solid #CBD5E1 !important;
+      }
+      html.light #cmd-palette-modal .border-t span {
         color: #475569 !important;
       }
     </style>
@@ -332,10 +426,10 @@
       <aside id="secondary-nav" class="w-[220px] bg-[#0B0F17] border-r border-neutral-800 flex flex-col justify-between shrink-0 select-none z-20 overflow-y-auto">
         <div class="pt-3 px-3 flex flex-col gap-2 pb-6">
           <!-- Section Title with Collapsible Toggle Button -->
-          <div class="flex items-center justify-between px-2 h-[34px] text-white font-semibold text-sm">
-            <span><%= in_settings ? 'Settings' : (current_page?(reporting_index_path) ? 'Reporting' : 'Uptime') %></span>
+          <div class="nav-header flex items-center justify-between px-2 h-[34px] text-white font-semibold text-sm">
+            <span class="nav-header-text"><%= in_settings ? 'Settings' : (current_page?(reporting_index_path) ? 'Reporting' : 'Uptime') %></span>
             <!-- Show/Hide Toggle Button -->
-            <button onclick="toggleSecondaryNav()" class="p-1 rounded hover:bg-neutral-800 text-neutral-400 hover:text-white transition cursor-pointer" title="Collapse sidebar">
+            <button onclick="toggleSecondaryNav()" class="p-1 rounded hover:bg-neutral-800 text-neutral-400 hover:text-white transition cursor-pointer" title="Collapse / Expand sidebar">
               <svg width="16" height="16" style="width: 16px; height: 16px; min-width: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="3" width="18" height="18" rx="2"/>
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v18"/>
@@ -346,152 +440,152 @@
           <% if in_settings %>
             <!-- ==================== SETTINGS SUBMENUS (Exact 1:1 Reference) ==================== -->
             <div class="flex flex-col gap-1 text-[13px] font-medium pt-1">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 px-2.5 mt-2 mb-1">Account</span>
+              <span class="nav-section-title text-[11px] font-semibold uppercase tracking-wider text-neutral-500 px-2.5 mt-2 mb-1">Account</span>
               
               <!-- 1. Account Settings -->
-              <a href="/settings/account" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_account_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/settings/account" class="nav-item flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_account_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="Account settings">
                 <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_account_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z"/>
                 </svg>
-                <span>Account settings</span>
+                <span class="nav-text">Account settings</span>
               </a>
 
               <!-- 2. Security -->
-              <a href="/settings/security" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_security_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/settings/security" class="nav-item flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_security_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="Security">
                 <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_security_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
                 </svg>
-                <span>Security</span>
+                <span class="nav-text">Security</span>
               </a>
 
               <!-- 3. Look & Feel -->
-              <a href="/settings/look-n-feel" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_look_and_feel_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/settings/look-n-feel" class="nav-item flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_look_and_feel_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="Look & Feel">
                 <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_look_and_feel_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 005.304 0l6.401-6.402M6.75 21A3.75 3.75 0 013 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 003.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l9.75 9.75"/>
                 </svg>
-                <span>Look & Feel</span>
+                <span class="nav-text">Look & Feel</span>
               </a>
 
               <!-- 4. Alerts -->
-              <a href="/settings/push-notifications" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_alerts_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/settings/push-notifications" class="nav-item flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_alerts_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="Alerts">
                 <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_alerts_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
                 </svg>
-                <span>Alerts</span>
+                <span class="nav-text">Alerts</span>
               </a>
 
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 px-2.5 mt-3 mb-1">Organization</span>
+              <span class="nav-section-title text-[11px] font-semibold uppercase tracking-wider text-neutral-500 px-2.5 mt-3 mb-1">Organization</span>
 
               <!-- 5. Organization -->
-              <a href="/settings/organization/edit" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_organization_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/settings/organization/edit" class="nav-item flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_organization_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="Organization">
                 <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_organization_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/>
                 </svg>
-                <span>Organization</span>
+                <span class="nav-text">Organization</span>
               </a>
 
               <!-- 6. Teams -->
-              <a href="/settings/teams" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_teams_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/settings/teams" class="nav-item flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_teams_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="Teams">
                 <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_teams_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
                 </svg>
-                <span>Teams</span>
+                <span class="nav-text">Teams</span>
               </a>
 
               <!-- 7. Usage -->
-              <a href="/settings/usage" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_usage_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/settings/usage" class="nav-item flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_usage_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="Usage">
                 <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_usage_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
                 </svg>
-                <span>Usage</span>
+                <span class="nav-text">Usage</span>
               </a>
 
               <!-- 8. Billing -->
-              <a href="/settings/billing" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_billing_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/settings/billing" class="nav-item flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_billing_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="Billing">
                 <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_billing_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 002.25 19.5z"/>
                 </svg>
-                <span>Billing</span>
+                <span class="nav-text">Billing</span>
               </a>
 
               <!-- 9. Single Sign-On -->
-              <a href="/settings/sso" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_sso_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/settings/sso" class="nav-item flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_sso_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="Single Sign-On">
                 <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_sso_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/>
                 </svg>
-                <span>Single Sign-On</span>
+                <span class="nav-text">Single Sign-On</span>
               </a>
 
               <!-- 10. API Tokens -->
-              <a href="/settings/global-api-tokens" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_api_tokens_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/settings/global-api-tokens" class="nav-item flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(settings_api_tokens_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="API tokens">
                 <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(settings_api_tokens_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/>
                 </svg>
-                <span>API tokens</span>
+                <span class="nav-text">API tokens</span>
               </a>
             </div>
           <% else %>
             <!-- ==================== UPTIME SUBMENUS ==================== -->
             <nav class="flex flex-col gap-1 text-[13px] font-medium pt-1">
               <!-- 1. Monitors (GET /monitors) -->
-              <a href="/monitors" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(monitors_path) || current_page?(root_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/monitors" class="nav-item flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(monitors_path) || current_page?(root_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="Monitors">
                 <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(monitors_path) || current_page?(root_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                   <circle cx="12" cy="12" r="10"/>
                   <path stroke-linecap="round" stroke-linejoin="round" d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
                 </svg>
-                <span>Monitors</span>
+                <span class="nav-text">Monitors</span>
               </a>
 
               <!-- 2. Incidents (GET /incidents) -->
-              <a href="/incidents" class="flex items-center justify-between px-2.5 py-1.5 rounded-md <%= current_page?(incidents_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/incidents" class="nav-item flex items-center justify-between px-2.5 py-1.5 rounded-md <%= current_page?(incidents_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="Incidents">
                 <div class="flex items-center gap-2.5">
                   <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(incidents_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
                   </svg>
-                  <span>Incidents</span>
+                  <span class="nav-text">Incidents</span>
                 </div>
-                <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-neutral-800 text-neutral-300 font-mono"><%= Incident.active.count rescue 0 %></span>
+                <span class="nav-badge text-[10px] px-1.5 py-0.2 rounded-full bg-neutral-800 text-neutral-300 font-mono"><%= Incident.active.count rescue 0 %></span>
               </a>
 
               <!-- 3. Who's on-call? (GET /on-call) -->
-              <a href="/on-call" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(on_call_index_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/on-call" class="nav-item flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(on_call_index_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="Who's on-call?">
                 <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(on_call_index_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                   <rect x="3" y="4" width="18" height="18" rx="2"/>
                   <path stroke-linecap="round" stroke-linejoin="round" d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>
                 </svg>
-                <span>Who's on-call?</span>
+                <span class="nav-text">Who's on-call?</span>
               </a>
 
               <!-- 4. Heartbeats (GET /heartbeats) -->
-              <a href="/heartbeats" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(heartbeats_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/heartbeats" class="nav-item flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(heartbeats_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="Heartbeats">
                 <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(heartbeats_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2"/>
                 </svg>
-                <span>Heartbeats</span>
+                <span class="nav-text">Heartbeats</span>
               </a>
 
               <!-- 5. Status pages (GET /status-pages) -->
-              <a href="/status-pages" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(status_pages_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/status-pages" class="nav-item flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(status_pages_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="Status pages">
                 <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(status_pages_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                 </svg>
-                <span>Status pages</span>
+                <span class="nav-text">Status pages</span>
               </a>
 
               <!-- 6. Reporting (GET /reporting) -->
-              <a href="/reporting" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(reporting_index_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/reporting" class="nav-item flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(reporting_index_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="Reporting">
                 <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(reporting_index_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5m.75-9l3-3 2.25 2.25L15 7.5"/>
                 </svg>
-                <span>Reporting</span>
+                <span class="nav-text">Reporting</span>
               </a>
 
               <!-- 7. Logs & OTel Traces (GET /logs) -->
-              <a href="/logs" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(logs_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition">
+              <a href="/logs" class="nav-item flex items-center gap-2.5 px-2.5 py-1.5 rounded-md <%= current_page?(logs_path) ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-300 hover:text-white hover:bg-neutral-850' %> transition" title="Logs & Traces">
                 <svg width="18" height="18" style="width: 18px; height: 18px; min-width: 18px;" class="<%= current_page?(logs_path) ? 'text-white' : 'text-neutral-400' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z"/>
                 </svg>
-                <span>Logs & Traces</span>
+                <span class="nav-text">Logs & Traces</span>
               </a>
             </nav>
           <% end %>
@@ -505,15 +599,7 @@
         <!-- Top Navigation Bar (52px) -->
         <header class="h-[52px] border-b border-neutral-800 px-6 flex items-center justify-between shrink-0 bg-[#0B0F17]/90 backdrop-blur sticky top-0 z-10">
           <div class="flex items-center gap-3">
-            <!-- Sidebar toggle button -->
-            <button onclick="toggleSecondaryNav()" class="p-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-400 hover:text-white transition cursor-pointer" title="Toggle Navigation Sidebar">
-              <svg width="16" height="16" style="width: 16px; height: 16px; min-width: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="3" width="18" height="18" rx="2"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v18"/>
-              </svg>
-            </button>
-
-            <span class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Your Team</span>
+            <span class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Dream Team</span>
             <span class="text-neutral-600">/</span>
             <span class="text-sm font-semibold text-white"><%= content_for?(:section_title) ? yield(:section_title) : "Monitors" %></span>
           </div>
@@ -561,12 +647,23 @@
           <input 
             type="text" 
             id="cmd-palette-input" 
+            maxlength="150"
+            pattern="^(?!.*<script).*$"
+            title="Search query cannot contain script tags"
             oninput="handleSearch(this.value)"
             placeholder="Search monitors, incidents, status pages..." 
             class="w-full bg-transparent text-sm text-white placeholder-neutral-500 focus:outline-none font-sans"
             autocomplete="off"
           >
-          <kbd class="px-2 py-0.5 rounded bg-neutral-800 text-[10px] text-neutral-400 font-mono">ESC</kbd>
+          <!-- Clickable Close ESC Button -->
+          <button 
+            type="button" 
+            onclick="closeCommandPalette()" 
+            class="p-1 rounded-lg hover:bg-neutral-800 text-neutral-400 hover:text-white transition cursor-pointer flex items-center shrink-0" 
+            title="Close Search (ESC)"
+          >
+            <kbd class="px-2 py-0.5 rounded bg-neutral-800 text-[10px] text-neutral-400 font-mono">ESC</kbd>
+          </button>
         </div>
 
         <!-- Live Results Container -->
@@ -653,8 +750,10 @@
         ];
 
         if (allItems.length === 0) {
+          const safeQuery = document.createElement('div');
+          safeQuery.textContent = query.trim();
           container.innerHTML = query.trim() ? 
-            `<div class="p-6 text-center text-neutral-500">No results found for "${query}"</div>` :
+            `<div class="p-6 text-center text-neutral-500">No results found for "${safeQuery.innerHTML}"</div>` :
             `<div class="p-4 text-center text-neutral-500 font-mono text-xs">Type to search infrastructure, incidents, and pages...</div>`;
           return;
         }
@@ -730,10 +829,12 @@
         }
       });
 
-      // Restore states on page load
-      document.addEventListener('DOMContentLoaded', () => {
+      // Restore states on initial load and across all Turbo transitions
+      function restoreNavAndTheme() {
         if (localStorage.getItem('bu_nav_collapsed') === 'true') {
           document.getElementById('secondary-nav')?.classList.add('collapsed');
+        } else {
+          document.getElementById('secondary-nav')?.classList.remove('collapsed');
         }
 
         const savedTheme = localStorage.getItem('bu_theme');
@@ -743,7 +844,11 @@
           document.getElementById('theme-moon-icon')?.classList.add('hidden');
           document.getElementById('theme-sun-icon')?.classList.remove('hidden');
         }
-      });
+      }
+
+      document.addEventListener('DOMContentLoaded', restoreNavAndTheme);
+      document.addEventListener('turbo:load', restoreNavAndTheme);
+      document.addEventListener('turbo:render', restoreNavAndTheme);
     </script>
   </body>
 </html>

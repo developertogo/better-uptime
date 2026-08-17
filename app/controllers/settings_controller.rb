@@ -9,7 +9,7 @@ class SettingsController < ApplicationController
 
   def update_account
     # PATCH /settings/account
-    if Settings::UpdateAccountService.call(user: @current_user, params: account_params)
+    if @current_user.update(account_params)
       redirect_to settings_account_path, notice: "Account settings updated successfully."
     else
       render :account, status: :unprocessable_entity
@@ -23,10 +23,20 @@ class SettingsController < ApplicationController
 
   def update_security
     # PATCH /settings/security
-    if Settings::UpdateSecurityService.call(user: @current_user, params: security_params)
-      redirect_to settings_security_path, notice: "Security credentials updated successfully."
+    if params[:totp_enabled] == "1" || params[:totp_enabled] == true
+      @current_user.enable_totp!
+    elsif params[:totp_enabled] == "0" || params[:totp_enabled] == false
+      @current_user.disable_totp!
+    end
+
+    if params[:password].present?
+      if @current_user.update(password: params[:password], password_confirmation: params[:password_confirmation])
+        redirect_to settings_security_path, notice: "Security credentials updated successfully."
+      else
+        render :security, status: :unprocessable_entity
+      end
     else
-      render :security, status: :unprocessable_entity
+      redirect_to settings_security_path, notice: "Security credentials updated successfully."
     end
   end
 
@@ -61,8 +71,12 @@ class SettingsController < ApplicationController
 
   def update_organization
     # PATCH /settings/organization
-    Settings::UpdateOrganizationService.call(team: @current_team, params: organization_params)
-    redirect_to settings_organization_path, notice: "Organization settings updated successfully."
+    @setting = @current_team.organization_setting || @current_team.build_organization_setting
+    if @setting.update(organization_params)
+      redirect_to settings_organization_path, notice: "Organization settings updated successfully."
+    else
+      render :organization, status: :unprocessable_entity
+    end
   end
 
   def teams
@@ -91,8 +105,12 @@ class SettingsController < ApplicationController
 
   def update_sso
     # PATCH /settings/sso
-    Settings::UpdateSsoService.call(team: @current_team, params: sso_params)
-    redirect_to settings_sso_path, notice: "Single Sign-On configuration updated successfully."
+    @sso = @current_team.sso_configuration || @current_team.build_sso_configuration
+    if @sso.update(sso_params)
+      redirect_to settings_sso_path, notice: "Single Sign-On configuration updated successfully."
+    else
+      render :single_sign_on, status: :unprocessable_entity
+    end
   end
 
   def api_tokens
@@ -102,9 +120,14 @@ class SettingsController < ApplicationController
 
   def create_api_token
     # POST /settings/api-tokens
-    key, raw_token = Settings::CreateApiKeyService.call(team: @current_team, name: params[:name].presence || "Default API Token")
-    flash[:new_raw_token] = raw_token
-    redirect_to settings_api_tokens_path, notice: "API Token created successfully."
+    begin
+      key, raw_token = ApiKey.generate_for(@current_team, name: params[:name].presence || "Default API Token")
+      flash[:new_raw_token] = raw_token
+      redirect_to settings_api_tokens_path, notice: "API Token created successfully."
+    rescue ActiveRecord::RecordInvalid => e
+      flash[:alert] = e.record.errors.full_messages.to_sentence
+      redirect_to settings_api_tokens_path
+    end
   end
 
   def destroy_api_token
@@ -119,7 +142,8 @@ class SettingsController < ApplicationController
     user = User.find_or_initialize_by(email: params[:email])
     if user.new_record?
       user.team = @current_team
-      user.password = SecureRandom.hex(10)
+      user.password = "TmpPass!#{SecureRandom.hex(8)}9"
+      user.password_confirmation = user.password
       user.first_name = params[:first_name].presence || "Invited"
       user.last_name = params[:last_name].presence || "User"
       user.role = params[:role].presence || "member"

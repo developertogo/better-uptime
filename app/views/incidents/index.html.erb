@@ -31,8 +31,12 @@
                 <span><%= incident.title %></span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-400 font-mono uppercase"><%= incident.severity %></span>
               </div>
-              <div class="text-xs text-neutral-400 font-mono mt-0.5">
-                Target: <%= incident.monitor&.name || "Global Infrastructure" %>
+              <div class="text-xs text-neutral-400 font-mono mt-0.5 flex items-center gap-2 flex-wrap">
+                <span>Target: <strong class="text-neutral-300 font-medium"><%= incident.monitor&.name || "Global Infrastructure" %></strong></span>
+                <% if incident.monitor&.url.present? %>
+                  <span class="text-neutral-600">•</span>
+                  <span class="text-blue-400/90 font-mono text-[11px] truncate max-w-md"><%= incident.monitor.url %></span>
+                <% end %>
               </div>
             </div>
           </div>

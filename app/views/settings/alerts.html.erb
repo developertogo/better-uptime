@@ -8,6 +8,12 @@
 
   <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-6 shadow-md">
     <%= form_with model: @setting, url: settings_alerts_path, method: :patch, class: "flex flex-col gap-5" do |f| %>
+      <% if @setting.errors.any? %>
+        <div class="p-4 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm">
+          <%= @setting.errors.full_messages.to_sentence %>
+        </div>
+      <% end %>
+
       <div class="flex items-center justify-between pb-4 border-b border-neutral-800">
         <div>
           <div class="text-sm font-semibold text-white">Email Alerts</div>
@@ -34,7 +40,7 @@
 
       <div>
         <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">Slack Incoming Webhook URL</label>
-        <input type="url" name="organization_setting[slack_webhook_url]" value="<%= @setting.slack_webhook_url %>" placeholder="https://hooks.slack.com/services/..." class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white font-mono focus:outline-none focus:border-blue-500">
+        <input type="url" name="organization_setting[slack_webhook_url]" value="<%= @setting.slack_webhook_url %>" maxlength="2048" pattern="^https:\/\/[^\s&quot;'<>\\]+$" title="Webhook URL must start with https:// and not contain scripts or quotes" placeholder="https://hooks.slack.com/services/..." class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white font-mono focus:outline-none focus:border-blue-500">
       </div>
 
       <div class="pt-4 flex justify-end">

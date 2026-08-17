@@ -43,10 +43,10 @@
     <% if @monitors.any? %>
       <div class="divide-y divide-neutral-800">
         <% @monitors.each do |monitor| %>
-          <%= link_to monitor_path(monitor), class: "p-4 flex items-center justify-between hover:bg-neutral-850/50 transition group cursor-pointer block" do %>
-            <!-- Monitor Name & Status -->
-            <div class="flex items-center gap-4 min-w-[280px]">
-              <span class="flex h-3 w-3 relative">
+          <%= link_to monitor_path(monitor), class: "p-4 flex items-center justify-between hover:bg-neutral-850/50 transition group cursor-pointer block gap-4" do %>
+            <!-- Monitor Name & Status (Fixed Wide Column for Consistent Left Alignment) -->
+            <div class="flex items-center gap-3.5 w-80 sm:w-96 shrink-0">
+              <span class="flex h-3 w-3 shrink-0 relative">
                 <% if monitor.up? %>
                   <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
@@ -56,25 +56,25 @@
                   <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
                 <% end %>
               </span>
-              <div>
+              <div class="min-w-0 flex-1">
                 <div class="font-semibold text-white group-hover:text-blue-500 transition text-sm flex items-center gap-2">
-                  <span><%= monitor.name %></span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-950 border border-neutral-800 text-neutral-400 uppercase font-mono"><%= monitor.monitor_type %></span>
+                  <span class="truncate" title="<%= monitor.name %>"><%= monitor.name %></span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-950 border border-neutral-800 text-neutral-400 uppercase font-mono shrink-0"><%= monitor.monitor_type %></span>
                 </div>
-                <div class="text-xs text-neutral-400 font-mono mt-0.5"><%= monitor.url %></div>
+                <div class="text-xs text-neutral-400 font-mono mt-0.5 truncate" title="<%= monitor.url %>"><%= monitor.url %></div>
               </div>
             </div>
 
-            <!-- 90-Day Uptime Block Strip -->
-            <div class="hidden lg:flex items-center gap-1">
+            <!-- 90-Day Uptime Block Strip (Centered & Perfectly Aligned) -->
+            <div class="hidden md:flex items-center gap-1 shrink-0">
               <% 30.times do %>
                 <div class="h-6 w-1.5 rounded-sm <%= monitor.up? ? 'bg-emerald-500/80 hover:bg-emerald-400' : 'bg-rose-500/80 hover:bg-rose-400' %> transition" title="100% uptime"></div>
               <% end %>
             </div>
 
             <!-- Latency & Uptime -->
-            <div class="flex items-center gap-8 text-right">
-              <div>
+            <div class="flex items-center gap-8 text-right shrink-0">
+              <div class="w-16">
                 <div class="text-xs text-neutral-400 font-medium">Latency</div>
                 <div class="text-sm font-semibold font-mono text-white mt-0.5"><%= monitor.current_response_time_ms %> ms</div>
               </div>

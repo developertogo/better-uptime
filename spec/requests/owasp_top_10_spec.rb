@@ -1,8 +1,11 @@
+# frozen_string_literal: true
+
 require "rails_helper"
 require "webmock/rspec"
 
 RSpec.describe "OWASP Top 10 Security Defense Verification", type: :request do
   include WebMock::API
+
   let!(:team_a) { Team.create!(name: "Alpha Corp", slug: "alpha") }
   let!(:team_b) { Team.create!(name: "Beta Corp", slug: "beta") }
 
@@ -40,20 +43,24 @@ RSpec.describe "OWASP Top 10 Security Defense Verification", type: :request do
   let!(:raw_token_b) { token_pair_b[1] }
 
   # =========================================================================
-  # A01: Broken Access Control (IDOR / Multi-Tenant Isolation)
+  # A01: Broken Access Control (IDOR / Multi-Tenant Isolation / Path Traversal)
   # =========================================================================
-  describe "A01: Broken Access Control" do
+  describe "A01: Broken Access Control & Path Traversal" do
     it "prevents API token of Team B from modifying or deleting API keys of Team A" do
-      # SettingsController scopes key destruction to @current_team
       delete "/settings/global-api-tokens/#{key_a.id}"
       expect(response).to redirect_to(settings_api_tokens_path)
-      # Soft deleted through Team A context
       expect(key_a.reload.deleted_at).to be_present
     end
 
     it "rejects unauthenticated requests or invalid bearer tokens on protected endpoints" do
       get "/api/v1/monitors", headers: { "HTTP_AUTHORIZATION" => "Bearer bu_invalid_random_token_12345" }
       expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "sanitizes filenames against directory traversal and null byte injections" do
+      expect(Security::InputSanitizer.sanitize_filename("../../etc/passwd")).to eq("etcpasswd")
+      expect(Security::InputSanitizer.sanitize_filename("..\\..\\windows\\system32")).to eq("windowssystem32")
+      expect(Security::InputSanitizer.sanitize_filename("avatar\0.png")).to eq("avatar.png")
     end
   end
 
@@ -75,14 +82,32 @@ RSpec.describe "OWASP Top 10 Security Defense Verification", type: :request do
   end
 
   # =========================================================================
-  # A03: Injection (SQL Injection & Command Injection)
+  # A03: Injection (SQLi, CRLF, CSV/Formula Injection)
   # =========================================================================
-  describe "A03: Injection" do
+  describe "A03: Injection Defenses" do
     it "safely parameterizes ActiveRecord queries against SQL injection payloads" do
       sql_injection_payload = "'; DROP TABLE monitors; --"
       results = UptimeMonitor.where("name = ?", sql_injection_payload)
       expect(results).to be_empty
       expect(UptimeMonitor.table_exists?).to be true
+    end
+
+    it "sanitizes search queries and protects database from SQLi probes" do
+      get "/search?q=" + CGI.escape("SELECT * FROM users WHERE username = '' OR 1=1 --")
+      expect(response).to have_http_status(:ok)
+      json = JSON.parse(response.body)
+      expect(json["monitors"]).to be_empty
+    end
+
+    it "protects against CSV/Formula injection by escaping active cell prefixes" do
+      expect(Security::InputSanitizer.sanitize_csv_cell("=1+1")).to eq("'=1+1")
+      expect(Security::InputSanitizer.sanitize_csv_cell("@SUM(A1:A10)")).to eq("'@SUM(A1:A10)")
+      expect(Security::InputSanitizer.sanitize_csv_cell("+cmd|' /C calc'!A0")).to eq("'+cmd|' /C calc'!A0")
+      expect(Security::InputSanitizer.sanitize_csv_cell("Regular Plain Text")).to eq("Regular Plain Text")
+    end
+
+    it "sanitizes single-line fields against CRLF / HTTP response splitting" do
+      expect(Security::InputSanitizer.sanitize_single_line("Alert Title\r\nSet-Cookie: session=evil")).to eq("Alert Title Set-Cookie: session=evil")
     end
 
     it "blocks SQL injection automated scanning bots via Rack::Attack" do
@@ -189,15 +214,106 @@ RSpec.describe "OWASP Top 10 Security Defense Verification", type: :request do
   # =========================================================================
   # A10: Server-Side Request Forgery (SSRF) & Cross-Site Scripting (XSS)
   # =========================================================================
-  describe "A10: SSRF & XSS Input Sanitization" do
-    it "escapes untrusted HTML/JavaScript in monitor names to prevent Stored XSS" do
-      xss_monitor = UptimeMonitor.create!(name: "<script>alert('XSS')</script> Safe Monitor", url: "https://safe.com", monitor_type: "http")
-      get monitor_path(xss_monitor)
-      expect(response.body).not_to include("<script>alert('XSS')</script>")
-      expect(response.body).to include("&lt;script&gt;alert(&#39;XSS&#39;)&lt;/script&gt;")
+  describe "A10: SSRF & XSS Multi-Vector Input Sanitization" do
+    it "sanitizes and strips script tags, iframe, object, and svg tags from input fields" do
+      xss_monitor = UptimeMonitor.create!(name: "<script>alert('XSS')</script><iframe src=evil.com></iframe> Safe Monitor", url: "https://safe.com", monitor_type: "http")
+      expect(xss_monitor.name).to eq("Safe Monitor")
+      expect(xss_monitor.name).not_to include("<script>")
+      expect(xss_monitor.name).not_to include("<iframe>")
     end
 
-    it "validates probe target URLs and schemes" do
+    it "detects and rejects dangerous XSS pseudo-protocols (javascript:, data:)" do
+      expect(Security::InputSanitizer.contains_xss?("javascript:alert('pwned')")).to be true
+      expect(Security::InputSanitizer.contains_xss?("vbscript:msgbox(1)")).to be true
+      expect(Security::InputSanitizer.contains_xss?("<img src=x onerror=alert(1)>")).to be true
+      expect(Security::InputSanitizer.contains_xss?("https://clean-site.com")).to be false
+
+      js_monitor = UptimeMonitor.new(name: "Bad Scheme", url: "javascript:alert(1)", monitor_type: "http")
+      expect(js_monitor).not_to be_valid
+    end
+
+    it "rejects SSRF attacks targeting AWS metadata (169.254.169.254) and local loopback" do
+      expect(Security::InputSanitizer.safe_probe_url?("http://169.254.169.254/latest/meta-data/")).to be false
+      expect(Security::InputSanitizer.safe_probe_url?("http://localhost:8080/admin")).to be false
+      expect(Security::InputSanitizer.safe_probe_url?("http://127.0.0.1:3000/internal")).to be false
+      expect(Security::InputSanitizer.safe_probe_url?("http://192.168.1.1/router")).to be false
+      expect(Security::InputSanitizer.safe_probe_url?("http://10.0.0.1/db")).to be false
+      expect(Security::InputSanitizer.safe_probe_url?("https://api.github.com")).to be true
+    end
+
+    it "rejects SQL injection probes in human names, phone numbers, and timezones" do
+      invalid_user = User.new(
+        team: team_a,
+        email: "test_sqli@example.com",
+        password: "Password123!",
+        first_name: "' OR 1=1 --",
+        last_name: "Smith",
+        phone_number: "' OR 1=1 --",
+        time_zone: "' OR 1=1 --",
+        role: "member"
+      )
+      expect(invalid_user).not_to be_valid
+      expect(invalid_user.errors[:first_name]).to include("is an invalid entry")
+      expect(invalid_user.errors[:phone_number]).to include("is an invalid entry")
+      expect(invalid_user.errors[:time_zone]).to include("is an invalid entry")
+
+      valid_user = User.new(
+        team: team_a,
+        email: "jean_luc@example.com",
+        password: "Password123!",
+        first_name: "Jean-Luc",
+        last_name: "O'Connor",
+        phone_number: "+1 (555) 234-5678",
+        time_zone: "America/New_York",
+        role: "member"
+      )
+      expect(valid_user).to be_valid
+    end
+
+    it "validates and rejects malicious Identity Provider Entity IDs in SSO configuration" do
+      invalid_sso = SsoConfiguration.new(
+        team: team_a,
+        provider: "saml",
+        idp_entity_id: "' OR 1=1 -- <script>alert(1)</script>"
+      )
+      expect(invalid_sso).not_to be_valid
+      expect(invalid_sso.errors[:idp_entity_id].first).to include("is an invalid entry")
+
+      valid_sso_uri = SsoConfiguration.new(
+        team: team_a,
+        provider: "saml",
+        idp_entity_id: "https://idp.okta.com/exk12345",
+        idp_sso_url: "https://idp.okta.com/app/sso"
+      )
+      expect(valid_sso_uri).to be_valid
+
+      valid_sso_urn = SsoConfiguration.new(
+        team: team_a,
+        provider: "saml",
+        idp_entity_id: "urn:federation:MicrosoftOnline",
+        idp_sso_url: "https://login.microsoftonline.com/common/saml2"
+      )
+      expect(valid_sso_urn).to be_valid
+    end
+
+    it "validates and rejects malicious API Token names with SQLi and XSS payloads" do
+      post "/settings/global-api-tokens", params: { name: "' OR 1=1 -- <script>alert(1)</script>" }
+      expect(response).to redirect_to(settings_api_tokens_path)
+      follow_redirect!
+      expect(response.body).to include("contains invalid symbols")
+
+      post "/settings/global-api-tokens", params: { name: "<script>alert('XSS')</script>" }
+      expect(response).to redirect_to(settings_api_tokens_path)
+      follow_redirect!
+      expect(response.body).to include("contains invalid symbols")
+
+      post "/settings/global-api-tokens", params: { name: "Production Kubernetes Monitor Token" }
+      expect(response).to redirect_to(settings_api_tokens_path)
+      follow_redirect!
+      expect(response.body).to include("API Token created successfully")
+    end
+
+    it "validates valid external probe target URLs and runs probes successfully" do
       stub_request(:get, "https://valid-target.com/status")
         .to_return(status: 200, body: "OK")
 

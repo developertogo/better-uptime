@@ -23,17 +23,17 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <%= f.label :first_name, "First Name", class: "block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1.5" %>
-            <%= f.text_field :first_name, placeholder: "Jane", class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500" %>
+            <%= f.text_field :first_name, placeholder: "Jane", maxlength: 50, pattern: "^[\\p{L}\\p{M}]+(?:[ '\\-\\.]+[\\p{L}\\p{M}]+)*$", title: "First name only allows letters, spaces, hyphens, and apostrophes", class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500" %>
           </div>
           <div>
             <%= f.label :last_name, "Last Name", class: "block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1.5" %>
-            <%= f.text_field :last_name, placeholder: "Doe", class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500" %>
+            <%= f.text_field :last_name, placeholder: "Doe", maxlength: 50, pattern: "^[\\p{L}\\p{M}]+(?:[ '\\-\\.]+[\\p{L}\\p{M}]+)*$", title: "Last name only allows letters, spaces, hyphens, and apostrophes", class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500" %>
           </div>
         </div>
 
         <div>
           <%= f.label :email, "Email Address", class: "block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1.5" %>
-          <%= f.email_field :email, placeholder: "jane@company.com", required: true, class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500" %>
+          <%= f.email_field :email, placeholder: "jane@company.com", required: true, maxlength: 150, pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", title: "Please enter a valid email address", class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500" %>
         </div>
 
         <div>

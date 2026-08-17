@@ -8,20 +8,26 @@
 
   <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-6 shadow-md">
     <%= form_with model: @setting, url: settings_organization_path, method: :patch, class: "flex flex-col gap-5" do |f| %>
+      <% if @setting.errors.any? %>
+        <div class="p-4 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm">
+          <%= @setting.errors.full_messages.to_sentence %>
+        </div>
+      <% end %>
+
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">Company / Organization Name</label>
-          <input type="text" name="organization_setting[company_name]" value="<%= @setting.company_name %>" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-sans" required>
+          <input type="text" name="organization_setting[company_name]" value="<%= @setting.company_name %>" maxlength="100" pattern="^(?!.*<script).*$" title="Company name cannot contain script tags" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-sans" required>
         </div>
         <div>
           <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">Billing Contact Email</label>
-          <input type="email" name="organization_setting[billing_email]" value="<%= @setting.billing_email %>" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-sans" required>
+          <input type="email" name="organization_setting[billing_email]" value="<%= @setting.billing_email %>" maxlength="150" pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" title="Please enter a valid email address" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-sans" required>
         </div>
       </div>
 
       <div>
         <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">Organization Logo URL</label>
-        <input type="url" name="organization_setting[logo_url]" value="<%= @setting.logo_url %>" placeholder="https://example.com/logo.png" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white font-sans focus:outline-none focus:border-blue-500">
+        <input type="url" name="organization_setting[logo_url]" value="<%= @setting.logo_url %>" maxlength="2048" pattern="https?://.+" title="Logo URL must start with http:// or https://" placeholder="https://example.com/logo.png" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white font-sans focus:outline-none focus:border-blue-500">
       </div>
 
       <div class="pt-4 flex justify-end">

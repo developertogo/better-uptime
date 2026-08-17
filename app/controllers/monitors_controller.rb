@@ -41,8 +41,9 @@ class MonitorsController < ApplicationController
       Monitors::ExecuteProbeActor.call(monitor: result.monitor)
       redirect_to monitors_path, notice: "Monitor was successfully created."
     else
-      @monitor = UptimeMonitor.new(monitor_params)
-      flash.now[:alert] = result.error
+      @monitor = result.monitor || UptimeMonitor.new(monitor_params)
+      @monitor.valid? if @monitor.errors.empty?
+      flash.now[:alert] = result.error.presence || @monitor.errors.full_messages.to_sentence
       render :new, status: :unprocessable_entity
     end
   end
@@ -63,7 +64,7 @@ class MonitorsController < ApplicationController
   def destroy
     @monitor = UptimeMonitor.find(params[:id])
     @monitor.soft_delete!
-    redirect_to monitors_path, notice: "Monitor was successfully removed."
+    redirect_to monitors_path, notice: "Monitor was successfully removed.", status: :see_other
   end
 
   private

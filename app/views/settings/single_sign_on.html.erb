@@ -8,6 +8,12 @@
 
   <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-6 shadow-md">
     <%= form_with model: @sso, url: settings_sso_path, method: :patch, class: "flex flex-col gap-5" do |f| %>
+      <% if @sso.errors.any? %>
+        <div class="p-4 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm">
+          <%= @sso.errors.full_messages.to_sentence %>
+        </div>
+      <% end %>
+
       <div class="flex items-center justify-between pb-4 border-b border-neutral-800">
         <div>
           <div class="text-sm font-semibold text-white">Enable SSO Login</div>
@@ -28,7 +34,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">Identity Provider Entity ID</label>
-          <input type="text" name="sso_configuration[idp_entity_id]" value="<%= @sso.idp_entity_id %>" placeholder="https://idp.example.com/entity" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-mono">
+          <input type="text" name="sso_configuration[idp_entity_id]" value="<%= @sso.idp_entity_id %>" maxlength="255" pattern="^(https?:\/\/[^\s&quot;'<>\\]+|urn:[a-zA-Z0-9][a-zA-Z0-9\-_:.]*)$" title="Entity ID must be a valid URI or URN (e.g. https://idp.example.com/entity or urn:example:idp)" placeholder="https://idp.example.com/entity" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-mono">
         </div>
       </div>
 

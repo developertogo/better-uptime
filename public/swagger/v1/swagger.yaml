@@ -1,14 +1,14 @@
 openapi: 3.0.0
 info:
-  title: BetterUptime REST API
+  title: BetterUptime API & OpenTelemetry Ingestion
   version: 1.0.0
   description: |
-    Welcome to the **BetterUptime REST API**. 
+    Welcome to the **BetterUptime REST API & OpenTelemetry (OTel) Ingestion Engine**.
     
-    This API provides high-throughput uptime monitoring, real-time incident war room orchestration, and OpenTelemetry-compatible metrics ingestion.
+    This platform provides native OpenTelemetry OTLP ingestion (`POST /v1/logs`, `POST /v1/traces`, `POST /v1/metrics`), real-time war room incident orchestration, dead man's switch heartbeats, and RESTful uptime monitoring.
 
     ### Authentication
-    All API endpoints require a Bearer token passed in the `Authorization` header:
+    All REST and OTel API endpoints accept a Bearer token in the `Authorization` header:
     ```http
     Authorization: Bearer <your_api_token>
     ```
@@ -16,12 +16,148 @@ info:
     ### Rate Limits
     Standard plans are rate-limited to **10,000 requests / minute**.
 servers:
-  - url: http://localhost:3000/api/v1
+  - url: http://localhost:3000
     description: Local Development Server
 
+tags:
+  - name: OpenTelemetry Ingestion
+    description: Standard OpenTelemetry OTLP/HTTP endpoints for distributed tracing, structured logs, and metrics.
+  - name: Monitors
+    description: Multi-protocol synthetic uptime monitors (HTTP, SSL, Ping, Port).
+  - name: Incidents
+    description: Incident response and war room management.
+  - name: Heartbeats
+    description: Dead man's switch background worker and cron job monitoring.
+  - name: Telemetry
+    description: Custom time-series metrics and log ingestion.
+
 paths:
-  /monitors:
+  # =========================================================================
+  # 1. OpenTelemetry OTLP HTTP Ingestion (POST /v1/logs, /v1/traces, /v1/metrics)
+  # =========================================================================
+  /v1/logs:
+    post:
+      tags:
+        - OpenTelemetry Ingestion
+      summary: Ingest OpenTelemetry structured logs (OTLP/HTTP)
+      description: |
+        Standard OpenTelemetry OTLP/HTTP JSON endpoint for ingesting structured log records and exception stack traces.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              resourceLogs:
+                - resource:
+                    attributes:
+                      - key: "service.name"
+                        value:
+                          stringValue: "auth-service"
+                  scopeLogs:
+                    - logRecords:
+                        - timeUnixNano: "1723798200000000000"
+                          severityNumber: 17
+                          severityText: "ERROR"
+                          body:
+                            stringValue: "ActiveRecord::ConnectionTimeoutError: could not obtain a connection from the pool within 5.000 seconds"
+                          traceId: "8a1f2b3c4d5e6f7a8b9c0d1e2f3a4b5c"
+                          spanId: "1a2b3c4d5e6f7a8b"
+                          attributes:
+                            - key: "exception.type"
+                              value:
+                                stringValue: "ActiveRecord::ConnectionTimeoutError"
+                            - key: "exception.stacktrace"
+                              value:
+                                stringValue: "activerecord (8.0.5.1) lib/active_record/connection_adapters/abstract/connection_pool.rb:254:in `acquire_connection'\napp/models/user.rb:42:in `authenticate'"
+      responses:
+        '200':
+          description: Logs successfully ingested into time-series store and linked to exception clusters.
+          content:
+            application/json:
+              example:
+                partialSuccess: {}
+                ingestedCount: 1
+        '400':
+          description: Malformed OTLP payload.
+
+  /v1/traces:
+    post:
+      tags:
+        - OpenTelemetry Ingestion
+      summary: Ingest OpenTelemetry distributed traces (OTLP/HTTP)
+      description: |
+        Standard OpenTelemetry OTLP/HTTP JSON endpoint for distributed traces and span waterfalls. Automatically correlates trace IDs with ongoing synthetic incidents during outage windows.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              resourceSpans:
+                - resource:
+                    attributes:
+                      - key: "service.name"
+                        value:
+                          stringValue: "billing-service"
+                  scopeSpans:
+                    - spans:
+                        - traceId: "4bf92f3577b34da6a3ce929d0e0e4736"
+                          spanId: "00f067aa0ba902b7"
+                          name: "POST /checkout"
+                          kind: 1
+                          startTimeUnixNano: "1723798200000000000"
+                          endTimeUnixNano: "1723798200142000000"
+                          status:
+                            code: 2
+                            message: "Card was declined: insufficient_funds"
+                          attributes:
+                            - key: "http.status_code"
+                              value:
+                                intValue: 402
+                            - key: "exception.type"
+                              value:
+                                stringValue: "Stripe::CardError"
+      responses:
+        '200':
+          description: Spans successfully ingested and correlated with synthetic incidents.
+          content:
+            application/json:
+              example:
+                partialSuccess: {}
+                ingestedCount: 1
+        '400':
+          description: Malformed OTLP payload.
+
+  /v1/metrics:
+    post:
+      tags:
+        - OpenTelemetry Ingestion
+      summary: Ingest OpenTelemetry metrics (OTLP/HTTP)
+      description: Ingests OTLP gauges, counters, and histograms into time-series storage.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Metrics accepted.
+          content:
+            application/json:
+              example:
+                partialSuccess: {}
+
+  # =========================================================================
+  # 2. Synthetic Uptime Monitors REST API
+  # =========================================================================
+  /api/v1/monitors:
     get:
+      tags:
+        - Monitors
       summary: List all uptime monitors
       description: Returns a paginated list of all active and paused uptime monitors in JSON:API format.
       responses:
@@ -47,6 +183,8 @@ paths:
                   total_pages: 1
                   total_count: 1
     post:
+      tags:
+        - Monitors
       summary: Create an uptime monitor
       description: Creates a new uptime monitor and triggers an immediate probe execution.
       requestBody:
@@ -68,8 +206,43 @@ paths:
         '422':
           description: Validation error.
 
-  /incidents:
+  /api/v1/monitors/{id}:
     get:
+      tags:
+        - Monitors
+      summary: Get monitor details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Monitor details found.
+        '404':
+          description: Monitor not found.
+    delete:
+      tags:
+        - Monitors
+      summary: Soft-delete an uptime monitor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Monitor soft-deleted.
+
+  # =========================================================================
+  # 3. Incidents REST API
+  # =========================================================================
+  /api/v1/incidents:
+    get:
+      tags:
+        - Incidents
       summary: List all incidents
       description: Returns a paginated list of all past and active incidents.
       responses:
@@ -88,8 +261,51 @@ paths:
                       root_cause: "High upstream connection latency (> 1500ms)"
                       started_at: "2026-08-15T09:54:00Z"
 
-  /telemetry/metrics:
+  /api/v1/incidents/{id}:
+    get:
+      tags:
+        - Incidents
+      summary: Get incident war room details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Incident details including correlated OTel trace IDs.
+
+  # =========================================================================
+  # 4. Heartbeats (Dead Man's Switch) API
+  # =========================================================================
+  /heartbeats/ping/{token}:
+    get:
+      tags:
+        - Heartbeats
+      summary: Ping a heartbeat monitor
+      description: Signals that a background job, backup routine, or cron worker completed successfully.
+      parameters:
+        - name: token
+          in: path
+          required: true
+          description: Unique heartbeat token (e.g. hb_bak_99a82e1)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Heartbeat recorded.
+          content:
+            text/plain:
+              example: "OK"
+
+  # =========================================================================
+  # 5. Custom Telemetry Ingestion
+  # =========================================================================
+  /api/v1/telemetry/metrics:
     post:
+      tags:
+        - Telemetry
       summary: Ingest telemetry metrics
       description: Ingests a batch of telemetry time-series metrics into SQLite / ClickHouse storage.
       requestBody:
@@ -106,3 +322,22 @@ paths:
       responses:
         '202':
           description: Metrics accepted for asynchronous ingestion.
+
+  /api/v1/telemetry/logs:
+    post:
+      tags:
+        - Telemetry
+      summary: Ingest custom structured logs
+      description: Ingests custom structured log records into the time-series store.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              logs:
+                - service_name: "payment-worker"
+                  severity_text: "ERROR"
+                  body: "Charge failed: insufficient funds"
+      responses:
+        '202':
+          description: Logs accepted for ingestion.

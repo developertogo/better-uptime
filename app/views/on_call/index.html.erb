@@ -23,7 +23,7 @@
       <%= form_with model: OnCallSchedule.new, url: on_call_index_path, method: :post, class: "flex flex-col gap-4" do |f| %>
         <div>
           <%= f.label :name, "Schedule Name", class: "block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1.5" %>
-          <%= f.text_field :name, placeholder: "e.g. Primary SRE Rotation", required: true, class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500" %>
+          <%= f.text_field :name, placeholder: "e.g. Primary SRE Rotation", required: true, maxlength: 100, pattern: "^(?!.*<script).*$", title: "Schedule name cannot contain script tags", class: "w-full bg-neutral-950 border border-neutral-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500" %>
         </div>
 
         <div>

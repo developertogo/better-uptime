@@ -29,18 +29,66 @@
 
     <!-- Password Change -->
     <div>
-      <h3 class="text-sm font-semibold text-white mb-4">Change Password</h3>
-      <%= form_with url: settings_security_path, method: :patch, class: "flex flex-col gap-4 max-w-md" do %>
+      <h3 class="text-sm font-semibold text-white mb-2">Change Password</h3>
+      <p class="text-xs text-neutral-400 mb-4">Ensure your account is using a strong password with letters, numbers, and symbols.</p>
+
+      <%= form_with url: settings_security_path, method: :patch, class: "flex flex-col gap-4 max-w-md" do |f| %>
+        <% if @current_user.errors.any? %>
+          <div class="p-3.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs">
+            <%= @current_user.errors.full_messages.to_sentence %>
+          </div>
+        <% end %>
+
         <div>
           <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">New Password</label>
-          <input type="password" name="password" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-mono" required>
+          <input 
+            type="password" 
+            id="new-password"
+            name="password" 
+            minlength="8"
+            maxlength="72"
+            pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':&quot;\\|,.<>\/?]).{8,72}$"
+            title="Must contain at least 8 characters, including 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special symbol"
+            oninput="validatePassword(this.value)"
+            class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-mono" 
+            required
+          >
         </div>
+
+        <!-- Dynamic Password Criteria Indicator -->
+        <div class="p-3 rounded-lg bg-neutral-950/80 border border-neutral-800 text-[11px] flex flex-col gap-1 font-sans">
+          <div class="text-neutral-400 font-semibold mb-1">Password Requirements:</div>
+          <div id="rule-len" class="flex items-center gap-1.5 text-neutral-500">
+            <span class="indicator-icon">⚪</span> At least 8 characters
+          </div>
+          <div id="rule-upper" class="flex items-center gap-1.5 text-neutral-500">
+            <span class="indicator-icon">⚪</span> At least 1 uppercase letter (A-Z)
+          </div>
+          <div id="rule-lower" class="flex items-center gap-1.5 text-neutral-500">
+            <span class="indicator-icon">⚪</span> At least 1 lowercase letter (a-z)
+          </div>
+          <div id="rule-number" class="flex items-center gap-1.5 text-neutral-500">
+            <span class="indicator-icon">⚪</span> At least 1 number (0-9)
+          </div>
+          <div id="rule-symbol" class="flex items-center gap-1.5 text-neutral-500">
+            <span class="indicator-icon">⚪</span> At least 1 special character (!@#$%^&*...)
+          </div>
+        </div>
+
         <div>
           <label class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1">Confirm New Password</label>
-          <input type="password" name="password_confirmation" class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-mono" required>
+          <input 
+            type="password" 
+            name="password_confirmation" 
+            minlength="8"
+            maxlength="72"
+            class="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500 font-mono" 
+            required
+          >
         </div>
+
         <div>
-          <button type="submit" class="px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-semibold rounded-lg transition">
+          <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg shadow transition cursor-pointer">
             Update Password
           </button>
         </div>
@@ -48,3 +96,25 @@
     </div>
   </div>
 </div>
+
+<script>
+  function validatePassword(val) {
+    function setRule(id, valid) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (valid) {
+        el.className = 'flex items-center gap-1.5 text-emerald-400 font-medium';
+        el.querySelector('.indicator-icon').textContent = '✅';
+      } else {
+        el.className = 'flex items-center gap-1.5 text-neutral-500';
+        el.querySelector('.indicator-icon').textContent = '⚪';
+      }
+    }
+
+    setRule('rule-len', val.length >= 8);
+    setRule('rule-upper', /[A-Z]/.test(val));
+    setRule('rule-lower', /[a-z]/.test(val));
+    setRule('rule-number', /[0-9]/.test(val));
+    setRule('rule-symbol', /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(val));
+  }
+</script>

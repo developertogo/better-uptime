@@ -1,7 +1,1 @@
-import { Controller } from "@hotwired/stimulus"
-
-export default class extends Controller {
-  connect() {
-    this.element.textContent = "Hello World!"
-  }
-}
+// Stimulus removed in favor of 100% Vanilla ES6+ JavaScript
