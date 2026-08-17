@@ -3,7 +3,7 @@ source "https://rubygems.org"
 ruby ">= 3.3.0"
 
 # Core Rails 8
-gem "rails", "~> 8.0.0"
+gem "rails", "~> 8.1.3"
 gem "bootsnap", require: false
 gem "propshaft"
 gem "sqlite3", ">= 2.1"
