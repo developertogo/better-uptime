@@ -22,7 +22,7 @@ gem "solid_cache"
 gem "pagy", "~> 9.0"
 
 # Service & Actor Architecture
-gem "service_actor", "~> 3.8"
+gem "service_actor", "~> 5.0"
 
 # API, Serialization & OpenAPI
 gem "jsonapi-serializer"
