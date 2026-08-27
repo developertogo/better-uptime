@@ -19,7 +19,7 @@ gem "solid_cable"
 gem "solid_cache"
 
 # Performance & Pagination
-gem "pagy", "~> 9.0"
+gem "pagy", "~> 43.6"
 
 # Service & Actor Architecture
 gem "service_actor", "~> 3.8"
